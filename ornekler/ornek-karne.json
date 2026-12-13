@@ -1,0 +1,162 @@
+{
+  "arac": "AlperX 1.0.0",
+  "hedef": "example.com",
+  "baslangic": "2026-12-13T11:45:40+00:00",
+  "karne": {
+    "puan": 62,
+    "harf": "DC",
+    "yorum": "Zayıf. Ciddi eksikler var.",
+    "sayim": {
+      "DÜŞÜK": 4,
+      "ORTA": 3,
+      "YÜKSEK": 2,
+      "BİLGİ": 1
+    }
+  },
+  "bulgular": [
+    {
+      "modul": "DNS",
+      "seviye": "DÜŞÜK",
+      "baslik": "CAA kaydı yok",
+      "aciklama": "Herhangi bir sertifika otoritesi bu alan adı için sertifika üretebilir.",
+      "oneri": "CAA kaydı ekle: 0 issue \"letsencrypt.org\"",
+      "kanit": ""
+    },
+    {
+      "modul": "ALT-ALAN",
+      "seviye": "ORTA",
+      "baslik": "1 hassas görünen alt alan adı herkese açık",
+      "aciklama": "Geliştirme, test veya yönetim ortamları genellikle daha zayıf korunur ve saldırganların ilk hedefidir.",
+      "oneri": "Bu ortamları VPN/IP kısıtlaması arkasına al veya kaldır.",
+      "kanit": "dev.example.com"
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "YÜKSEK",
+      "baslik": "HTTP trafiği HTTPS'e yönlendirilmiyor",
+      "aciklama": "Ziyaretçiler şifresiz bağlantıda kalabilir; ağdaki herkes trafiği okuyabilir.",
+      "oneri": "Tüm HTTP isteklerini 301 ile HTTPS'e yönlendir.",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "YÜKSEK",
+      "baslik": "HSTS başlığı yok",
+      "aciklama": "Tarayıcı HTTPS'i zorunlu tutmuyor; SSL-strip saldırısına açık.",
+      "oneri": "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "ORTA",
+      "baslik": "Content-Security-Policy yok",
+      "aciklama": "XSS saldırılarına karşı ikinci savunma hattı eksik.",
+      "oneri": "Önce Content-Security-Policy-Report-Only ile başla.",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "ORTA",
+      "baslik": "Clickjacking koruması yok",
+      "aciklama": "Site başka bir sayfaya iframe ile gömülebilir.",
+      "oneri": "X-Frame-Options: DENY (veya CSP frame-ancestors 'none')",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "DÜŞÜK",
+      "baslik": "X-Content-Type-Options yok",
+      "aciklama": "Tarayıcı MIME türünü tahmin edebilir (MIME sniffing).",
+      "oneri": "X-Content-Type-Options: nosniff",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "DÜŞÜK",
+      "baslik": "Referrer-Policy yok",
+      "aciklama": "URL'lerdeki hassas bilgiler başka sitelere sızabilir.",
+      "oneri": "Referrer-Policy: strict-origin-when-cross-origin",
+      "kanit": ""
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "DÜŞÜK",
+      "baslik": "Permissions-Policy yok",
+      "aciklama": "Kamera, mikrofon, konum gibi API'ler kısıtlanmamış.",
+      "oneri": "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+      "kanit": ""
+    },
+    {
+      "modul": "İFŞA",
+      "seviye": "BİLGİ",
+      "baslik": "security.txt yok",
+      "aciklama": "Açık bulan iyi niyetli araştırmacılar sana nasıl ulaşacağını bilemez.",
+      "oneri": "/.well-known/security.txt oluştur (RFC 9116).",
+      "kanit": ""
+    }
+  ],
+  "veriler": {
+    "dns": {
+      "A": [
+        "172.66.147.243",
+        "104.20.23.154"
+      ],
+      "AAAA": [
+        "2606:4700:10::6814:179a",
+        "2606:4700:10::ac42:93f3"
+      ],
+      "MX": [
+        "0 ."
+      ],
+      "NS": [
+        "hera.ns.cloudflare.com.",
+        "elliott.ns.cloudflare.com."
+      ],
+      "TXT": [
+        "v=spf1 -all",
+        "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"
+      ],
+      "CAA": []
+    },
+    "dmarc": [
+      "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+    ],
+    "alt_alanlar": [
+      "dev.example.com",
+      "emudhra-lab.example.com",
+      "m.example.com",
+      "products.example.com",
+      "support.example.com",
+      "www.example.com"
+    ],
+    "tls": {
+      "protokol": "TLSv1.3",
+      "sifre": "TLS_AES_256_GCM_SHA384",
+      "veren": "SSL Corporation",
+      "bitis": "2027-02-22T23:53:08+00:00",
+      "kalan_gun": 71,
+      "san": [
+        "example.com",
+        "*.example.com"
+      ]
+    },
+    "http": {
+      "durum": 200,
+      "son_url": "https://example.com/",
+      "basliklar": {
+        "date": "Sun, 13 Dec 2026 11:45:41 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "connection": "close",
+        "server": "cloudflare",
+        "last-modified": "Sat, 12 Dec 2026 13:58:34 GMT",
+        "allow": "GET, HEAD",
+        "accept-ranges": "bytes",
+        "age": "12481",
+        "cf-cache-status": "HIT",
+        "cf-ray": "a694b95b2986fc83-PDX",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      }
+    }
+  }
+}

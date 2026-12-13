@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alperx"
+version = "1.0.0"
+description = "Türkçe saldırı yüzeyi keşif ve güvenlik karnesi aracı"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Eren Yılmaz" }]
+requires-python = ">=3.8"
+keywords = ["security", "recon", "osint", "pentest", "termux", "kali", "turkce"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Topic :: Security",
+  "Natural Language :: Turkish",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/YasuoBey32/AlperX"
+
+[project.scripts]
+alperx = "alperx.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["alperx*"]

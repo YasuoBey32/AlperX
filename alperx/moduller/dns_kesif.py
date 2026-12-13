@@ -4,23 +4,15 @@ Yerel DNS çözümleyicisine bağımlı değildir; Termux'ta da sorunsuz çalı�
 """
 from __future__ import annotations
 
-import urllib.parse
-
-from ..cekirdek import Bulgu, TaramaSonucu, json_al, bilgi
+from ..cekirdek import Bulgu, TaramaSonucu, bilgi, doh
 
 MODUL = "DNS"
-DOH = "https://cloudflare-dns.com/dns-query"
 TURLER = ["A", "AAAA", "MX", "NS", "TXT", "CAA"]
-TUR_NO = {"A": 1, "NS": 2, "MX": 15, "TXT": 16, "AAAA": 28, "CAA": 257}
 
 
 def sorgula(ad: str, tur: str) -> tuple[list[str], bool]:
-    url = f"{DOH}?name={urllib.parse.quote(ad)}&type={tur}&do=1"
-    v = json_al(url, basliklar={"Accept": "application/dns-json"})
-    if not v:
-        return [], False
-    kayitlar = [(c.get("data", "").strip(chr(34)) if tur == "TXT" else c.get("data", "")) for c in v.get("Answer", []) or [] if c.get("type") == TUR_NO[tur]]
-    return kayitlar, bool(v.get("AD"))
+    k, ad_, _ = doh(ad, tur)
+    return k, ad_
 
 
 def calistir(hedef: str, sonuc: TaramaSonucu) -> None:

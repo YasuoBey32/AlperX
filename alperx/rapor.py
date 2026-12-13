@@ -43,6 +43,10 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
     alt = sonuc.veriler.get("alt_alanlar", [])
     alt_html = "".join(f"<li>{e(a)}</li>" for a in alt) or "<li>Bulunamadı</li>"
     tls = sonuc.veriler.get("tls", {})
+    tek = sonuc.veriler.get("teknoloji", {}).get("bulunan", {})
+    tek_html = " ".join(f'<span class="etiket">{e(a)} <i>{e(k)}</i></span>' for a, k in tek.items()) or "-"
+    prt = sonuc.veriler.get("portlar", {})
+    prt_html = (f"{e(prt.get('ip', ''))} · açık: " + (", ".join(str(p) for p in prt.get("acik", [])) or "yok")) if prt else "-"
     harf_renk = HARF_CSS.get(karne["harf"], "#22c55e")
 
     sayfa = f"""<!doctype html>
@@ -69,6 +73,8 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
  .bulgu summary{{cursor:pointer}} .rozet{{color:#fff;font-size:11px;padding:2px 7px;border-radius:5px;margin-right:6px}}
  .modul{{color:var(--soluk);font-size:12px;margin-right:4px}} .oneri{{color:#86efac}}
  pre{{background:#000;padding:8px;border-radius:6px;overflow:auto;color:#a7f3d0;white-space:pre-wrap}}
+ .etiket{{display:inline-block;background:var(--kart);border:1px solid #12301f;border-radius:6px;padding:2px 8px;margin:3px;font-size:13px}}
+ .etiket i{{color:var(--soluk);font-style:normal;font-size:11px}}
  ul.alt{{columns:2;font-size:13px;color:#a7f3d0}} footer{{margin-top:40px;font-size:12px;color:var(--soluk)}}
  @media(max-width:560px){{.kutular{{grid-template-columns:repeat(3,1fr)}} ul.alt{{columns:1}}}}
 </style></head><body><div class="kap">
@@ -83,6 +89,8 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
  <h2>&gt; TLS</h2>
  <p class="soluk">{e(str(tls.get('protokol', '-')))} · {e(str(tls.get('veren', '-')))} ·
    {e(str(tls.get('kalan_gun', '-')))} gün kaldı</p>
+ <h2>&gt; TEKNOLOJİLER</h2><p>{tek_html}</p>
+ <h2>&gt; PORTLAR</h2><p class="soluk">{prt_html}</p>
  <h2>&gt; ALT ALAN ADLARI ({len(alt)})</h2><ul class="alt">{alt_html}</ul>
  <footer>AlperX v{__version__} · Geliştirici: Eren Yılmaz · MIT Lisansı<br>
  Bu rapor yalnızca yetkili güvenlik denetimi amacıyla üretilmiştir.</footer>
@@ -92,7 +100,11 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
     return yol
 
 
-def klasor(hedef: str, zaman: str) -> str:
-    yol = os.path.join(os.path.expanduser("~"), "alperx-raporlar")
+def rapor_dizini() -> str:
+    yol = os.environ.get("ALPERX_RAPOR") or os.path.join(os.path.expanduser("~"), "alperx-raporlar")
     os.makedirs(yol, exist_ok=True)
-    return os.path.join(yol, f"{hedef}_{zaman}")
+    return yol
+
+
+def klasor(hedef: str, zaman: str) -> str:
+    return os.path.join(rapor_dizini(), f"{hedef}_{zaman}")

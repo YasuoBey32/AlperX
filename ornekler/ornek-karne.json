@@ -1,7 +1,7 @@
 {
-  "arac": "AlperX 1.0.0",
+  "arac": "AlperX 2.0.0",
   "hedef": "example.com",
-  "baslangic": "2026-12-13T11:45:40+00:00",
+  "baslangic": "2026-12-13T12:06:44+00:00",
   "karne": {
     "puan": 62,
     "harf": "DC",
@@ -123,12 +123,12 @@
     ],
     "alt_alanlar": [
       "dev.example.com",
-      "emudhra-lab.example.com",
       "m.example.com",
       "products.example.com",
       "support.example.com",
       "www.example.com"
     ],
+    "ele_gecirme": [],
     "tls": {
       "protokol": "TLSv1.3",
       "sifre": "TLS_AES_256_GCM_SHA384",
@@ -144,7 +144,7 @@
       "durum": 200,
       "son_url": "https://example.com/",
       "basliklar": {
-        "date": "Sun, 13 Dec 2026 11:45:41 GMT",
+        "date": "Sun, 13 Dec 2026 12:06:47 GMT",
         "content-type": "text/html; charset=utf-8",
         "transfer-encoding": "chunked",
         "connection": "close",
@@ -152,11 +152,26 @@
         "last-modified": "Sat, 12 Dec 2026 13:58:34 GMT",
         "allow": "GET, HEAD",
         "accept-ranges": "bytes",
-        "age": "12481",
+        "age": "5",
         "cf-cache-status": "HIT",
-        "cf-ray": "a694b95b2986fc83-PDX",
+        "cf-ray": "a694d84038375ef5-PDX",
         "alt-svc": "h3=\":443\"; ma=86400"
       }
+    },
+    "teknoloji": {
+      "bulunan": {
+        "Cloudflare": "CDN/WAF"
+      },
+      "surumler": {}
+    },
+    "portlar": {
+      "ip": "104.20.23.154",
+      "acik": [
+        80,
+        443,
+        8080,
+        8443
+      ]
     }
   }
 }

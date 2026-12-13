@@ -132,6 +132,26 @@ def json_al(url: str, basliklar: dict | None = None):
         return None
 
 
+# ---------------------------------------------------------------- dns
+DOH = "https://cloudflare-dns.com/dns-query"
+TUR_NO = {"A": 1, "NS": 2, "CNAME": 5, "MX": 15, "TXT": 16, "AAAA": 28, "CAA": 257}
+
+
+def doh(ad: str, tur: str) -> tuple[list[str], bool, int]:
+    """DNS-over-HTTPS sorgusu. (kayıtlar, dnssec_dogrulandi, rcode) döner.
+
+    rcode: 0 = NOERROR, 3 = NXDOMAIN, -1 = sorgu başarısız.
+    """
+    import urllib.parse
+    url = f"{DOH}?name={urllib.parse.quote(ad)}&type={tur}&do=1"
+    v = json_al(url, basliklar={"Accept": "application/dns-json"})
+    if not v:
+        return [], False, -1
+    kayitlar = [(c.get("data", "").strip('"') if tur == "TXT" else c.get("data", ""))
+                for c in v.get("Answer", []) or [] if c.get("type") == TUR_NO.get(tur)]
+    return kayitlar, bool(v.get("AD")), int(v.get("Status", -1))
+
+
 # ---------------------------------------------------------------- yazdırma
 def baslik_yaz(metin: str) -> None:
     print(f"\n{R.KALIN}{R.CAMGOBEGI}━━ {metin} {'━' * max(3, 50 - len(metin))}{R.SIFIRLA}")

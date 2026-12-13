@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "alperx"
-version = "1.0.0"
-description = "Türkçe saldırı yüzeyi keşif ve güvenlik karnesi aracı"
+version = "2.0.0"
+description = "Türkçe siber güvenlik çakısı: link dedektifi, şifre kalkanı, sistem denetimi, saldırı yüzeyi keşfi ve AA-FF güvenlik karnesi"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Eren Yılmaz" }]

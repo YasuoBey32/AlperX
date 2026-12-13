@@ -6,6 +6,6 @@ Geliştirici : Eren Yılmaz
 Lisans      : MIT
 """
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __author__ = "Eren Yılmaz"
 __license__ = "MIT"

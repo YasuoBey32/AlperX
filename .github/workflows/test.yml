@@ -4,12 +4,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.11", "3.12"]
+        python: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -s testler -v
-      - run: python -m alperx --surum
+      - name: Birim testleri
+        run: python -m unittest discover -s testler -v
+      - name: Komut satırı
+        run: |
+          python -m alperx --surum
+          python -m alperx sifre --uret --kelime 4
+          python -m alperx link "http://ptt-kargo-teslimat.top/odeme" || test $? -eq 3

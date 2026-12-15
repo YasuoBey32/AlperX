@@ -117,6 +117,52 @@ def coklu(dosya: str, secili: list[str], bicimler: set[str]) -> int:
     return 0
 
 
+def qr_calistir(yol: str | None, metin: str | None = None, dahili: bool = False,
+                json_cikti: bool = False, takip: bool = False, ag: bool = True) -> int:
+    from .araclar import qr as qr_mod, link as link_mod
+    from .qrcoz import GoruntuHatasi
+    yontem = "metin olarak verildi"
+    if not metin and yol:
+        try:
+            metinler, yontem = qr_mod.coz(yol, dahili=dahili)
+        except FileNotFoundError:
+            print(f"{R.KIRMIZI}Dosya bulunamadı: {yol}{R.SIFIRLA}")
+            return 1
+        except GoruntuHatasi as h:
+            qr_mod.cozulemedi_yazdir(str(h))
+            return 1
+        if not metinler:
+            qr_mod.cozulemedi_yazdir()
+            return 1
+    elif metin:
+        metinler = [metin]
+    else:
+        try:
+            m = input("  QR içeriği (telefonun kamerasında görünen metin): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return 1
+        if not m:
+            return 1
+        metinler = [m]
+    en_yuksek = 0
+    sonuclar = []
+    for m in metinler:
+        s = qr_mod.analiz(m, takip=takip, ag=ag)
+        if s["link"]:
+            link_mod.gecmis_ekle(s["link"], "qr")
+            en_yuksek = max(en_yuksek, s["link"]["risk"])
+        sonuclar.append(s)
+        if not json_cikti:
+            qr_mod.yazdir(s, yontem)
+    if json_cikti:
+        import json
+        for s in sonuclar:
+            if s["link"]:
+                s["link"].pop("renk", None)
+        print(json.dumps({"yontem": yontem, "sonuclar": sonuclar}, ensure_ascii=False, indent=2))
+    return 3 if en_yuksek >= 60 else 0
+
+
 def menu() -> int:
     from .araclar import link as link_mod, sifre as sifre_mod, panel
     print(AFIS.replace("{surum}", __version__))
@@ -127,15 +173,20 @@ def menu() -> int:
         print(f"{R.YESIL}│{R.SIFIRLA}  [2] 🔐 Şifre Kalkanı    {R.GRI}Şifrem sızdı mı, ne kadar güçlü?{R.SIFIRLA}")
         print(f"{R.YESIL}│{R.SIFIRLA}  [3] 🎲 Şifre Üret       {R.GRI}Güçlü ve akılda kalan şifre{R.SIFIRLA}")
         print(f"{R.YESIL}│{R.SIFIRLA}  [4] 🛡️  Sistem Kalkanı   {R.GRI}Bu cihaz ne kadar güvenli?{R.SIFIRLA}")
+        print(f"{R.YESIL}│{R.SIFIRLA}  [Q] 📷 QR Analizi       {R.GRI}Fotoğraftaki QR dolandırıcı mı?{R.SIFIRLA}")
+        print(f"{R.YESIL}│{R.SIFIRLA}  [G] 🕘 Link geçmişi")
         print(f"{R.YESIL}│{R.SIFIRLA}  {R.KALIN}SİTE SAHİPLERİ & GÜVENLİKÇİLER{R.SIFIRLA}")
         print(f"{R.YESIL}│{R.SIFIRLA}  [5] 🎯 Tam tarama (9 modül)")
         print(f"{R.YESIL}│{R.SIFIRLA}  [6] 👻 Hayalet mod (hedefe paket gitmez)")
         print(f"{R.YESIL}│{R.SIFIRLA}  [7] 🧩 Modül seçerek tara")
         print(f"{R.YESIL}│{R.SIFIRLA}  [8] ⏳ Zaman makinesi (iki raporu karşılaştır)")
         print(f"{R.YESIL}│{R.SIFIRLA}  [9] 🖥️  Web paneli aç")
+        print(f"{R.YESIL}│{R.SIFIRLA}  {R.KALIN}DİĞER{R.SIFIRLA}")
+        print(f"{R.YESIL}│{R.SIFIRLA}  [B] 🤖 Telegram botunu başlat")
+        print(f"{R.YESIL}│{R.SIFIRLA}  [U] ⬆️  AlperX'i güncelle")
         print(f"{R.YESIL}│{R.SIFIRLA}  [0] Çıkış")
         try:
-            secim = input(f"{R.YESIL}└─${R.SIFIRLA} ").strip()
+            secim = input(f"{R.YESIL}└─${R.SIFIRLA} ").strip().upper()
         except (EOFError, KeyboardInterrupt):
             print()
             return 0
@@ -146,7 +197,19 @@ def menu() -> int:
             if secim == "1":
                 url = input("  Link: ").strip()
                 takip = input("  Yönlendirmeleri takip edeyim mi? (linke bağlanır) (e/h): ").strip().lower() == "e"
-                link_mod.yazdir(link_mod.analiz(url, takip=takip))
+                s = link_mod.analiz(url, takip=takip)
+                link_mod.gecmis_ekle(s, "menu")
+                link_mod.yazdir(s)
+            elif secim == "Q":
+                qr_calistir(input("  QR görüntüsü (dosya yolu) ya da boş bırakıp içeriği yaz: ").strip())
+            elif secim == "G":
+                link_mod.gecmis_yazdir()
+            elif secim == "B":
+                from .araclar import bot
+                bot.baslat(tara)
+            elif secim == "U":
+                from .araclar import guncelle
+                guncelle.calistir()
             elif secim == "2":
                 sifre_mod.yazdir(getpass.getpass("  Şifre (ekranda görünmez): "))
             elif secim == "3":
@@ -192,8 +255,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="alperx",
         description="AlperX · Türkçe siber güvenlik çakısı (Eren Yılmaz)",
-        epilog="Örnekler:\n  alperx link https://ptt-kargo-teslimat.xyz\n  alperx sifre\n"
-               "  alperx kalkan\n  alperx tara ornek.com --onay\n  alperx panel",
+        epilog="Örnekler:\n  alperx link https://ptt-kargo-teslimat.xyz\n  alperx qr fotograf.jpg\n"
+               "  alperx sifre\n  alperx kalkan\n  alperx tara ornek.com --onay\n  alperx panel\n"
+               "  alperx bot\n  alperx guncelle",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-v", "--surum", action="version", version=f"AlperX {__version__}")
     alt = p.add_subparsers(dest="komut")
@@ -209,9 +273,27 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--esik", default=None, help="karne bu notun altındaysa çıkış kodu 2 (CI için, örn. BB)")
 
     lk = alt.add_parser("link", help="şüpheli linki analiz et (dolandırıcılık tespiti)")
-    lk.add_argument("url")
+    lk.add_argument("url", nargs="?")
     lk.add_argument("--takip", action="store_true", help="yönlendirme zincirini izle (linke bağlanır)")
     lk.add_argument("--json", action="store_true", help="JSON çıktı")
+    lk.add_argument("--cevrimdisi", action="store_true", help="ağa hiç çıkma (sadece adres incelenir)")
+    lk.add_argument("--gecmis", action="store_true", help="son analizleri listele")
+    lk.add_argument("--gecmis-yok", action="store_true", help="bu analizi geçmişe kaydetme")
+
+    qq = alt.add_parser("qr", help="QR kod fotoğrafını çöz ve dolandırıcılık analizi yap")
+    qq.add_argument("resim", nargs="?", help="PNG / JPEG / BMP dosyası")
+    qq.add_argument("--metin", help="QR içeriğini doğrudan ver (görüntü yerine)")
+    qq.add_argument("--dahili", action="store_true", help="zbarimg yerine AlperX'in saf Python çözücüsünü kullan")
+    qq.add_argument("--takip", action="store_true", help="QR'daki linkin yönlendirmelerini izle")
+    qq.add_argument("--json", action="store_true", help="JSON çıktı")
+    qq.add_argument("--cevrimdisi", action="store_true", help="link analizinde ağa çıkma")
+
+    bt = alt.add_parser("bot", help="Telegram botu olarak çalış (ALPERX_TG_TOKEN)")
+    bt.add_argument("--izinli", help="/tara yetkili sohbet kimlikleri, virgülle (ALPERX_TG_IZINLI yerine)")
+    bt.add_argument("--kontrol", action="store_true", help="sadece token'ı doğrula ve çık")
+
+    gn = alt.add_parser("guncelle", help="AlperX'i git ile güncelle (Termux uyumlu)")
+    gn.add_argument("--kontrol", action="store_true", help="sadece yeni sürüm var mı bak")
 
     sf = alt.add_parser("sifre", help="şifre sızıntı ve güç kontrolü / üretimi")
     sf.add_argument("--uret", action="store_true", help="güçlü şifre üret")
@@ -242,9 +324,26 @@ def main(argv: list[str] | None = None) -> int:
         return menu()
     if a.komut == "zaman":
         return zaman.karsilastir(a.eski, a.yeni)
+    if a.komut == "qr":
+        return qr_calistir(a.resim, a.metin, a.dahili, a.json, a.takip and not a.cevrimdisi,
+                           ag=not a.cevrimdisi)
+    if a.komut == "bot":
+        from .araclar import bot
+        print(AFIS.replace("{surum}", __version__))
+        return bot.baslat(tara, a.izinli, a.kontrol)
+    if a.komut == "guncelle":
+        from .araclar import guncelle
+        return guncelle.calistir(a.kontrol)
     if a.komut == "link":
         from .araclar import link as link_mod
-        s = link_mod.analiz(a.url, takip=a.takip)
+        if a.gecmis:
+            link_mod.gecmis_yazdir()
+            return 0
+        if not a.url:
+            p.error("link: url gerekli (ya da --gecmis)")
+        s = link_mod.analiz(a.url, takip=a.takip and not a.cevrimdisi, ag=not a.cevrimdisi)
+        if not a.gecmis_yok:
+            link_mod.gecmis_ekle(s, "cli")
         if a.json:
             import json
             s.pop("renk")

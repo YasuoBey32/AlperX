@@ -1,0 +1,703 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "AlperX",
+          "version": "3.0.0",
+          "informationUri": "https://github.com/YasuoBey32/AlperX",
+          "rules": [
+            {
+              "id": "ALPERX/HTTP/661944f5",
+              "name": "HTTP trafiği HTTPS'e yönlendirilmiyor",
+              "shortDescription": {
+                "text": "HTTP trafiği HTTPS'e yönlendirilmiyor"
+              },
+              "fullDescription": {
+                "text": "Ziyaretçiler şifresiz bağlantıda kalabilir; ağdaki herkes trafiği okuyabilir."
+              },
+              "help": {
+                "text": "Tüm HTTP isteklerini 301 ile HTTPS'e yönlendir."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/8ccedb35",
+              "name": "HSTS başlığı yok",
+              "shortDescription": {
+                "text": "HSTS başlığı yok"
+              },
+              "fullDescription": {
+                "text": "Tarayıcı HTTPS'i zorunlu tutmuyor; SSL-strip saldırısına açık."
+              },
+              "help": {
+                "text": "Strict-Transport-Security: max-age=31536000; includeSubDomains"
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/6ccd40a1",
+              "name": "Content-Security-Policy yok",
+              "shortDescription": {
+                "text": "Content-Security-Policy yok"
+              },
+              "fullDescription": {
+                "text": "XSS saldırılarına karşı ikinci savunma hattı eksik."
+              },
+              "help": {
+                "text": "Önce Content-Security-Policy-Report-Only ile başla."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/48950798",
+              "name": "Clickjacking koruması yok",
+              "shortDescription": {
+                "text": "Clickjacking koruması yok"
+              },
+              "fullDescription": {
+                "text": "Site başka bir sayfaya iframe ile gömülebilir."
+              },
+              "help": {
+                "text": "X-Frame-Options: DENY (veya CSP frame-ancestors 'none')"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/2a95b7c9",
+              "name": "X-Content-Type-Options yok",
+              "shortDescription": {
+                "text": "X-Content-Type-Options yok"
+              },
+              "fullDescription": {
+                "text": "Tarayıcı MIME türünü tahmin edebilir (MIME sniffing)."
+              },
+              "help": {
+                "text": "X-Content-Type-Options: nosniff"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/beb184e7",
+              "name": "Referrer-Policy yok",
+              "shortDescription": {
+                "text": "Referrer-Policy yok"
+              },
+              "fullDescription": {
+                "text": "URL'lerdeki hassas bilgiler başka sitelere sızabilir."
+              },
+              "help": {
+                "text": "Referrer-Policy: strict-origin-when-cross-origin"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/7dce3612",
+              "name": "Permissions-Policy yok",
+              "shortDescription": {
+                "text": "Permissions-Policy yok"
+              },
+              "fullDescription": {
+                "text": "Kamera, mikrofon, konum gibi API'ler kısıtlanmamış."
+              },
+              "help": {
+                "text": "Permissions-Policy: camera=(), microphone=(), geolocation=()"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/1869a514",
+              "name": "'server' başlığı yazılım sürümünü sızdırıyor",
+              "shortDescription": {
+                "text": "'server' başlığı yazılım sürümünü sızdırıyor"
+              },
+              "fullDescription": {
+                "text": "Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar."
+              },
+              "help": {
+                "text": "Sürüm bilgisini başlıklardan kaldır."
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/3ee712a9",
+              "name": "'x-powered-by' başlığı yazılım sürümünü sızdırıyor",
+              "shortDescription": {
+                "text": "'x-powered-by' başlığı yazılım sürümünü sızdırıyor"
+              },
+              "fullDescription": {
+                "text": "Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar."
+              },
+              "help": {
+                "text": "Sürüm bilgisini başlıklardan kaldır."
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/HTTP/c4fc680f",
+              "name": "'PHPSESSID' çerezinde eksik bayrak: Secure, HttpOnly, SameSite",
+              "shortDescription": {
+                "text": "'PHPSESSID' çerezinde eksik bayrak: Secure, HttpOnly, SameSite"
+              },
+              "fullDescription": {
+                "text": "Oturum çerezleri çalınabilir veya CSRF'e açık olabilir."
+              },
+              "help": {
+                "text": "Çerezleri Secure; HttpOnly; SameSite=Lax ile gönder."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "HTTP"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/TEKNOLOJİ/0e97d00b",
+              "name": "WAF/CDN koruması tespit edilmedi",
+              "shortDescription": {
+                "text": "WAF/CDN koruması tespit edilmedi"
+              },
+              "fullDescription": {
+                "text": "Sunucu doğrudan internete açık görünüyor; DDoS ve bot saldırılarına daha savunmasız."
+              },
+              "help": {
+                "text": "Cloudflare gibi ücretsiz bir WAF/CDN katmanı düşün."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "TEKNOLOJİ"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/CVE/e4de4d0d",
+              "name": "nginx 1.18.0: Debian güvenlik veritabanında 49 olası açık (CVE-2026-132779, CVE-2026-125283, CVE-202",
+              "shortDescription": {
+                "text": "nginx 1.18.0: Debian güvenlik veritabanında 49 olası açık (CVE-2026-132779, CVE-2026-125283, CVE-2026-123640…)"
+              },
+              "fullDescription": {
+                "text": "Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.\n• CVE-2026-132779: When NGINX Plus or NGINX Open Source is configured to use TLS 1.3 early data using the ssl_early_data on directive, an attacker can use a specially crafted TLS 1.3 connection to dr… (düzeltildi: 1.22.1-9+deb12u12)\n• CVE-2026-125283: When NGINX Plus or NGINX Open Source is configured to use the try_files and alias directives with a map variable, certain combinations of regular expression captures in map and try… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123640: Description When NGINX Plus or NGINX Open Source is configured with the ngx_stream_ssl_preread_module module, a specially crafted ClientHello message from an unauthenticated attack… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123634: This issue occurs when NGINX Plus or NGINX Open Source is configured as a proxy, the proxied server name includes variables, and a Server Side Includes (SSI) or mirror directive se… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123633: When NGINX Plus or NGINX Open Source is configured to use HTTP/2 for client connections and proxy client requests to a backend, a specially crafted request can result in use-after-… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123007: This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2. (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-121810: Description: This issue affects NGINX Plus and NGINX Open Source configurations that use HTTP/3. (düzeltildi: 1.26.3-3+deb13u11)\n• CVE-2026-120967: When NGINX Plus or NGINX Open Source is configured to require client certificates (\"ssl_verify_client on\") in a non-default stream virtual server, a remote attacker could bypass ve… (düzeltildi: 1.26.3-3+deb13u11)\n• … ve 41 kayıt daha"
+              },
+              "help": {
+                "text": "nginx paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "CVE"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/CVE/01c89ac9",
+              "name": "PHP 7.4.3: Debian güvenlik veritabanında 14 olası açık (CVE-2026-17543, CVE-2026-7260, CVE-2026-6722",
+              "shortDescription": {
+                "text": "PHP 7.4.3: Debian güvenlik veritabanında 14 olası açık (CVE-2026-17543, CVE-2026-7260, CVE-2026-6722…)"
+              },
+              "fullDescription": {
+                "text": "Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.\n• CVE-2026-17543, CVE-2026-7260: Debian güvenlik bülteni DLA-4733-1 (2 CVE) (düzeltildi: 7.4.33-1+deb11u12)\n• CVE-2026-6722, CVE-2026-6735, CVE-2026-7258: Debian güvenlik bülteni DLA-4586-1 (6 CVE) (düzeltildi: 7.4.33-1+deb11u11)\n• CVE-2025-14178: Debian güvenlik bülteni DLA-4447-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u10)\n• CVE-2025-1220, CVE-2025-1735, CVE-2025-6491: Debian güvenlik bülteni DLA-4254-1 (3 CVE) (düzeltildi: 7.4.33-1+deb11u9)\n• CVE-2025-1217, CVE-2025-1219, CVE-2025-1734: Debian güvenlik bülteni DLA-4088-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u8)\n• CVE-2024-11233, CVE-2024-11234, CVE-2024-11236: Debian güvenlik bülteni DLA-3986-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u7)\n• CVE-2023-3823, CVE-2023-3824, CVE-2024-2756: Debian güvenlik bülteni DSA-5660-1 (4 CVE) (düzeltildi: 7.4.33-1+deb11u5)\n• CVE-2023-3247: Debian güvenlik bülteni DSA-5424-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u4)\n• … ve 6 kayıt daha"
+              },
+              "help": {
+                "text": "PHP paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "CVE"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/CVE/93603dc7",
+              "name": "jQuery 1.12.4: 4 bilinen açık (CVE-2020-11023, CVE-2020-11022, CVE-2019-11358…)",
+              "shortDescription": {
+                "text": "jQuery 1.12.4: 4 bilinen açık (CVE-2020-11023, CVE-2020-11022, CVE-2019-11358…)"
+              },
+              "fullDescription": {
+                "text": "Sayfada kullanılan jQuery 1.12.4 sürümünde OSV.dev'de kayıtlı bilinen güvenlik açıkları var.\n• CVE-2020-11023 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)\n• CVE-2020-11022 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)\n• CVE-2019-11358 [orta]: XSS in jQuery as used in Drupal, Backdrop CMS, and other products (düzeltildi: 3.4.0)\n• CVE-2015-9251 [orta]: Cross-Site Scripting (XSS) in jquery (düzeltildi: 3.0.0)"
+              },
+              "help": {
+                "text": "jQuery kütüphanesini en az 3.5.0 sürümüne (tercihen en güncel kararlı sürüme) yükselt."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "CVE"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/CVE/b50ae359",
+              "name": "Bootstrap 3.3.7: 7 bilinen açık (CVE-2024-6485, CVE-2019-8331, CVE-2018-20677…)",
+              "shortDescription": {
+                "text": "Bootstrap 3.3.7: 7 bilinen açık (CVE-2024-6485, CVE-2019-8331, CVE-2018-20677…)"
+              },
+              "fullDescription": {
+                "text": "Sayfada kullanılan Bootstrap 3.3.7 sürümünde OSV.dev'de kayıtlı bilinen güvenlik açıkları var.\n• CVE-2024-6485 [orta]: Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes (bu sürüm hattında düzeltme yok)\n• CVE-2019-8331 [orta]: Bootstrap Vulnerable to Cross-Site Scripting (düzeltildi: 3.4.1)\n• CVE-2018-20677 [orta]: bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)\n• CVE-2018-20676 [orta]: XSS vulnerability that affects bootstrap (düzeltildi: 3.4.0)\n• CVE-2018-14042 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)\n• CVE-2018-14040 [orta]: Bootstrap vulnerable to Cross-Site Scripting (XSS) (düzeltildi: 3.4.0)\n• CVE-2016-10735 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)"
+              },
+              "help": {
+                "text": "Bootstrap kütüphanesini en az 3.4.1 sürümüne (tercihen en güncel kararlı sürüme) yükselt. Bazı açıkların bu sürüm hattında düzeltmesi yok (destek bitmiş olabilir); güncel bir ana sürüme geçişi planla."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "CVE"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/JS-SIR/e56959ee",
+              "name": "Herkese açık JS içinde Google API anahtarı",
+              "shortDescription": {
+                "text": "Herkese açık JS içinde Google API anahtarı"
+              },
+              "fullDescription": {
+                "text": "Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı."
+              },
+              "help": {
+                "text": "Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "JS-SIR"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/JS-SIR/90e6e6f5",
+              "name": "Herkese açık JS içinde Firebase veritabanı",
+              "shortDescription": {
+                "text": "Herkese açık JS içinde Firebase veritabanı"
+              },
+              "fullDescription": {
+                "text": "Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı."
+              },
+              "help": {
+                "text": "Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "JS-SIR"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/İFŞA/28173866",
+              "name": ".env dosyası herkese açık (şifreler/API anahtarları)",
+              "shortDescription": {
+                "text": ".env dosyası herkese açık (şifreler/API anahtarları)"
+              },
+              "fullDescription": {
+                "text": "Bu dosya saldırganlara doğrudan iç bilgi veya erişim sağlayabilir."
+              },
+              "help": {
+                "text": "/.env yolunu sunucuda engelle ve dosyayı web kökünden kaldır."
+              },
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "İFŞA"
+                ]
+              }
+            },
+            {
+              "id": "ALPERX/İFŞA/ab9c7bc6",
+              "name": "security.txt yok",
+              "shortDescription": {
+                "text": "security.txt yok"
+              },
+              "fullDescription": {
+                "text": "Açık bulan iyi niyetli araştırmacılar sana nasıl ulaşacağını bilemez."
+              },
+              "help": {
+                "text": "/.well-known/security.txt oluştur (RFC 9116)."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "İFŞA"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "ALPERX/HTTP/661944f5",
+          "level": "error",
+          "message": {
+            "text": "HTTP trafiği HTTPS'e yönlendirilmiyor. Tüm HTTP isteklerini 301 ile HTTPS'e yönlendir."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/8ccedb35",
+          "level": "error",
+          "message": {
+            "text": "HSTS başlığı yok. Strict-Transport-Security: max-age=31536000; includeSubDomains"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/6ccd40a1",
+          "level": "warning",
+          "message": {
+            "text": "Content-Security-Policy yok. Önce Content-Security-Policy-Report-Only ile başla."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/48950798",
+          "level": "warning",
+          "message": {
+            "text": "Clickjacking koruması yok. X-Frame-Options: DENY (veya CSP frame-ancestors 'none')"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/2a95b7c9",
+          "level": "note",
+          "message": {
+            "text": "X-Content-Type-Options yok. X-Content-Type-Options: nosniff"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/beb184e7",
+          "level": "note",
+          "message": {
+            "text": "Referrer-Policy yok. Referrer-Policy: strict-origin-when-cross-origin"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/7dce3612",
+          "level": "note",
+          "message": {
+            "text": "Permissions-Policy yok. Permissions-Policy: camera=(), microphone=(), geolocation=()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/1869a514",
+          "level": "note",
+          "message": {
+            "text": "'server' başlığı yazılım sürümünü sızdırıyor. Sürüm bilgisini başlıklardan kaldır."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/3ee712a9",
+          "level": "note",
+          "message": {
+            "text": "'x-powered-by' başlığı yazılım sürümünü sızdırıyor. Sürüm bilgisini başlıklardan kaldır."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/HTTP/c4fc680f",
+          "level": "warning",
+          "message": {
+            "text": "'PHPSESSID' çerezinde eksik bayrak: Secure, HttpOnly, SameSite. Çerezleri Secure; HttpOnly; SameSite=Lax ile gönder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/TEKNOLOJİ/0e97d00b",
+          "level": "note",
+          "message": {
+            "text": "WAF/CDN koruması tespit edilmedi. Cloudflare gibi ücretsiz bir WAF/CDN katmanı düşün."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/CVE/e4de4d0d",
+          "level": "warning",
+          "message": {
+            "text": "nginx 1.18.0: Debian güvenlik veritabanında 49 olası açık (CVE-2026-132779, CVE-2026-125283, CVE-2026-123640…). nginx paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/CVE/01c89ac9",
+          "level": "warning",
+          "message": {
+            "text": "PHP 7.4.3: Debian güvenlik veritabanında 14 olası açık (CVE-2026-17543, CVE-2026-7260, CVE-2026-6722…). PHP paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/CVE/93603dc7",
+          "level": "warning",
+          "message": {
+            "text": "jQuery 1.12.4: 4 bilinen açık (CVE-2020-11023, CVE-2020-11022, CVE-2019-11358…). jQuery kütüphanesini en az 3.5.0 sürümüne (tercihen en güncel kararlı sürüme) yükselt."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/CVE/b50ae359",
+          "level": "warning",
+          "message": {
+            "text": "Bootstrap 3.3.7: 7 bilinen açık (CVE-2024-6485, CVE-2019-8331, CVE-2018-20677…). Bootstrap kütüphanesini en az 3.4.1 sürümüne (tercihen en güncel kararlı sürüme) yükselt. Bazı açıkların bu sürüm hattında düzeltmesi yok (destek bitmiş olabilir); güncel bir ana sürüme geçişi planla."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/JS-SIR/e56959ee",
+          "level": "warning",
+          "message": {
+            "text": "Herkese açık JS içinde Google API anahtarı. Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/JS-SIR/90e6e6f5",
+          "level": "note",
+          "message": {
+            "text": "Herkese açık JS içinde Firebase veritabanı. Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/İFŞA/28173866",
+          "level": "error",
+          "message": {
+            "text": ".env dosyası herkese açık (şifreler/API anahtarları). /.env yolunu sunucuda engelle ve dosyayı web kökünden kaldır."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ALPERX/İFŞA/ab9c7bc6",
+          "level": "note",
+          "message": {
+            "text": "security.txt yok. /.well-known/security.txt oluştur (RFC 9116)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo-magaza.example/"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

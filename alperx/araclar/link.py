@@ -10,11 +10,14 @@ kayıt bilgileri (RDAP) incelenir. --takip ile yönlendirme zinciri de izlenir.
 from __future__ import annotations
 
 import ipaddress
+import json
+import os
 import re
+import time
 import urllib.parse
 from datetime import datetime, timezone
 
-from ..cekirdek import R, istek, json_al, doh
+from ..cekirdek import R, istek, json_al, doh, veri_dizini
 
 # Resmi alan adı -> akılda kalan anahtar kelimeler
 MARKALAR = {
@@ -105,7 +108,12 @@ def alan_yasi(alan: str) -> int | None:
     return None
 
 
-def analiz(url: str, takip: bool = False, ag: bool = True) -> dict:
+def analiz(url: str, takip: bool = False, ag: bool = True, tehdit_listesi: bool = True,
+           listeler: dict | None = None) -> dict:
+    """Linki analiz eder. ag=False: hiçbir ağ isteği yapılmaz (sadece adres incelenir).
+
+    listeler: tehdit.toplu_listeler() çıktısı verilirse onu kullanır (test/önbellek).
+    """
     ham = url.strip()
     sema_yok = not re.match(r"^[a-z][a-z0-9+.-]*://", ham, re.I)
     if sema_yok:
@@ -177,6 +185,17 @@ def analiz(url: str, takip: bool = False, ag: bool = True) -> dict:
         if taklit:
             isaret(10, "Marka taklidi + tuzak kelime: klasik oltalama (phishing) kalıbı")
 
+    # Resmi zararlı bağlantı listeleri (USOM, OpenPhish)
+    tehdit_sonuc = {"eslesmeler": [], "kontrol_edildi": []}
+    if tehdit_listesi and host and (ag or listeler is not None):
+        from . import tehdit
+        tehdit_sonuc = tehdit.kontrol(ham, host, kayit, ag=ag, listeler=listeler)
+        kaynaklar = sorted({e["kaynak"] for e in tehdit_sonuc["eslesmeler"]})
+        for kaynak in kaynaklar:
+            ilk = next(e for e in tehdit_sonuc["eslesmeler"] if e["kaynak"] == kaynak)
+            tarih = f", {ilk['tarih']}" if ilk.get("tarih") else ""
+            isaret(70, f"{kaynak} zararlı bağlantı listesinde: {ilk['tur']} ({ilk['kayit'][:60]}{tarih})")
+
     yas = None
     zincir: list[str] = []
     if ag and host and not host.replace(".", "").isdigit():
@@ -216,7 +235,8 @@ def analiz(url: str, takip: bool = False, ag: bool = True) -> dict:
     else:
         karar, renk = "BELİRGİN RİSK YOK", R.YESIL
     return {"url": url, "host": host, "kayitli_alan": kayit, "risk": puan, "karar": karar,
-            "renk": renk, "isaretler": isaretler, "alan_yasi_gun": yas, "zincir": zincir}
+            "renk": renk, "isaretler": isaretler, "alan_yasi_gun": yas, "zincir": zincir,
+            "tehdit": tehdit_sonuc, "zaman": datetime.now().astimezone().isoformat(timespec="seconds")}
 
 
 def yazdir(s: dict) -> None:
@@ -228,6 +248,11 @@ def yazdir(s: dict) -> None:
         simge = (f"{R.KIRMIZI}✘{R.SIFIRLA}" if agirlik >= 25 else f"{R.SARI}!{R.SIFIRLA}" if agirlik > 0
                  else f"{R.YESIL}✔{R.SIFIRLA}" if agirlik < 0 else f"{R.GRI}·{R.SIFIRLA}")
         print(f"  {simge} {metin}")
+    t = s.get("tehdit") or {}
+    if t.get("kontrol_edildi"):
+        temiz = not t.get("eslesmeler")
+        durum = (f"{R.YESIL}kayıt yok ✔{R.SIFIRLA}" if temiz else f"{R.KIRMIZI}{R.KALIN}LİSTEDE!{R.SIFIRLA}")
+        print(f"\n  {R.GRI}Zararlı bağlantı listeleri ({', '.join(t['kontrol_edildi'])}):{R.SIFIRLA} {durum}")
     if s["zincir"]:
         print(f"\n  {R.GRI}Yönlendirme zinciri:{R.SIFIRLA}")
         for z in s["zincir"]:
@@ -235,5 +260,57 @@ def yazdir(s: dict) -> None:
     if s["risk"] >= 30:
         print(f"\n  {R.SARI}Tavsiye:{R.SIFIRLA} Linke tıklama, bilgi girme. Kurumun resmi uygulamasından "
               "veya adresi elle yazarak kontrol et.\n  Bilgi girdiysen hemen bankanı ara; "
-              "linki USOM'a (usom.gov.tr) ihbar et.")
+              "linki Siber Güvenlik Başkanlığı'na (siberguvenlik.gov.tr, eski USOM) ihbar et.")
+    print()
+
+
+# ------------------------------------------------------------------ geçmiş
+GECMIS_SINIR = 100
+
+
+def _gecmis_yolu() -> str:
+    return os.path.join(veri_dizini(), "link_gecmisi.json")
+
+
+def gecmis_oku() -> list:
+    """En yeni başta olacak şekilde link analiz geçmişi."""
+    try:
+        with open(_gecmis_yolu(), encoding="utf-8") as f:
+            v = json.load(f)
+        return v if isinstance(v, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def gecmis_ekle(s: dict, kaynak: str = "cli") -> None:
+    kayit = {"url": s["url"][:500], "host": s.get("host", ""), "risk": s["risk"], "karar": s["karar"],
+             "zaman": s.get("zaman") or datetime.now().astimezone().isoformat(timespec="seconds"),
+             "liste": bool((s.get("tehdit") or {}).get("eslesmeler")), "kaynak": kaynak}
+    gecmis = [kayit] + gecmis_oku()
+    try:
+        with open(_gecmis_yolu(), "w", encoding="utf-8") as f:
+            json.dump(gecmis[:GECMIS_SINIR], f, ensure_ascii=False, indent=1)
+        os.chmod(_gecmis_yolu(), 0o600)
+    except OSError:
+        pass
+
+
+def gecmis_temizle() -> None:
+    try:
+        os.remove(_gecmis_yolu())
+    except OSError:
+        pass
+
+
+def gecmis_yazdir(adet: int = 20) -> None:
+    g = gecmis_oku()[:adet]
+    print(f"\n{R.KALIN}🔗 LİNK DEDEKTİFİ · GEÇMİŞ{R.SIFIRLA}  {R.GRI}({len(g)} kayıt){R.SIFIRLA}\n")
+    if not g:
+        print("  Henüz analiz yok.\n")
+        return
+    for k in g:
+        renk = R.KIRMIZI if k["risk"] >= 60 else R.SARI if k["risk"] >= 30 else R.YESIL
+        liste = f" {R.MOR}[LİSTE]{R.SIFIRLA}" if k.get("liste") else ""
+        print(f"  {R.GRI}{k['zaman'][:16].replace('T', ' ')}{R.SIFIRLA} {renk}{k['risk']:>3}{R.SIFIRLA} "
+              f"{k['url'][:70]}{liste}")
     print()

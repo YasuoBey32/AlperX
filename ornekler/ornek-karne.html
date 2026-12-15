@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AlperX Karnesi · example.com</title>
+<title>AlperX Karnesi · demo-magaza.example</title>
 <style>
  :root{--bg:#05080a;--kart:#0b1215;--yazi:#d1fae5;--soluk:#5f7d73;--yesil:#22c55e}
  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--yazi);
@@ -13,7 +13,7 @@
  h1{margin:6px 0 2px;font-size:26px} .soluk{color:var(--soluk)}
  .karne{display:flex;gap:22px;align-items:center;background:var(--kart);border:1px solid #12301f;
    border-radius:14px;padding:22px;margin:22px 0}
- .harf{font-size:72px;font-weight:800;color:#f97316;text-shadow:0 0 24px #f9731666;line-height:1}
+ .harf{font-size:72px;font-weight:800;color:#dc2626;text-shadow:0 0 24px #dc262666;line-height:1}
  .puan{font-size:20px} .kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
  .kutu{background:var(--kart);border-radius:10px;padding:10px;text-align:center}
  .kutu b{display:block;font-size:24px} .kutu span{font-size:11px;color:var(--soluk)}
@@ -24,81 +24,183 @@
  pre{background:#000;padding:8px;border-radius:6px;overflow:auto;color:#a7f3d0;white-space:pre-wrap}
  .etiket{display:inline-block;background:var(--kart);border:1px solid #12301f;border-radius:6px;padding:2px 8px;margin:3px;font-size:13px}
  .etiket i{color:var(--soluk);font-style:normal;font-size:11px}
+ .filtre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+ .filtre button{font:inherit;font-size:12px;border:1px solid #1f3a2b;background:var(--kart);color:var(--yazi);
+   border-radius:6px;padding:4px 9px;cursor:pointer} .filtre button.kapali{opacity:.35;text-decoration:line-through}
+ .filtre button b{margin-left:4px} .filtre input{font:inherit;font-size:13px;background:#000;color:var(--yazi);
+   border:1px solid #1f3a2b;border-radius:6px;padding:4px 8px;flex:1;min-width:140px}
  ul.alt{columns:2;font-size:13px;color:#a7f3d0} footer{margin-top:40px;font-size:12px;color:var(--soluk)}
+ table.cve{width:100%;border-collapse:collapse;font-size:13px} table.cve td,table.cve th{text-align:left;
+   padding:5px;border-bottom:1px solid #12301f} table.cve th{color:var(--soluk)}
  @media(max-width:560px){.kutular{grid-template-columns:repeat(3,1fr)} ul.alt{columns:1}}
 </style></head><body><div class="kap">
  <div class="ust">// ALPERX · SALDIRI YÜZEYİ KARNESİ</div>
- <h1>example.com</h1>
- <div class="soluk">Tarama: 2026-12-13 12:06:44</div>
- <div class="karne"><div class="harf">DC</div>
-   <div><div class="puan">62 / 100</div><div class="soluk">Zayıf. Ciddi eksikler var.</div></div></div>
- <div class="kutular"><div class="kutu"><b style="color:#c026d3">0</b><span>KRİTİK</span></div><div class="kutu"><b style="color:#ef4444">2</b><span>YÜKSEK</span></div><div class="kutu"><b style="color:#f59e0b">3</b><span>ORTA</span></div><div class="kutu"><b style="color:#3b82f6">4</b><span>DÜŞÜK</span></div><div class="kutu"><b style="color:#64748b">1</b><span>BİLGİ</span></div></div>
- <h2>&gt; BULGULAR (10)</h2>
+ <h1>demo-magaza.example</h1>
+ <div class="soluk">Tarama: 2026-12-15 14:26:53</div>
+ <div class="karne"><div class="harf">FF</div>
+   <div><div class="puan">27 / 100</div><div class="soluk">Kaldı. Kapı ardına kadar açık.</div></div></div>
+ <div class="kutular"><div class="kutu"><b style="color:#c026d3">1</b><span>KRİTİK</span></div><div class="kutu"><b style="color:#ef4444">2</b><span>YÜKSEK</span></div><div class="kutu"><b style="color:#f59e0b">8</b><span>ORTA</span></div><div class="kutu"><b style="color:#3b82f6">5</b><span>DÜŞÜK</span></div><div class="kutu"><b style="color:#64748b">3</b><span>BİLGİ</span></div></div>
+ <h2>&gt; BULGULAR (<span id="gorunen">19</span>/19)</h2>
+ <div class="filtre"><button data-s="KRİTİK" style="border-color:#c026d3">KRİTİK<b>1</b></button><button data-s="YÜKSEK" style="border-color:#ef4444">YÜKSEK<b>2</b></button><button data-s="ORTA" style="border-color:#f59e0b">ORTA<b>8</b></button><button data-s="DÜŞÜK" style="border-color:#3b82f6">DÜŞÜK<b>5</b></button><button data-s="BİLGİ" style="border-color:#64748b">BİLGİ<b>3</b></button><button data-s="HEPSI">Tümü</button>
+   <input id="ara" type="search" placeholder="bulgularda ara…" aria-label="Bulgularda ara">
+   <button id="ac" type="button">aç</button><button id="kapa" type="button">kapat</button></div>
  
-        <details class="bulgu" style="border-left-color:#ef4444">
+        <details class="bulgu" data-s="KRİTİK" style="border-left-color:#c026d3">
+          <summary><span class="rozet" style="background:#c026d3">KRİTİK</span>
+            <span class="modul">İFŞA</span> .env dosyası herkese açık (şifreler/API anahtarları)</summary>
+          <p>Bu dosya saldırganlara doğrudan iç bilgi veya erişim sağlayabilir.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> /.env yolunu sunucuda engelle ve dosyayı web kökünden kaldır.</p>
+          <pre>https://demo-magaza.example/.env</pre>
+        </details>
+        <details class="bulgu" data-s="YÜKSEK" style="border-left-color:#ef4444">
           <summary><span class="rozet" style="background:#ef4444">YÜKSEK</span>
             <span class="modul">HTTP</span> HTTP trafiği HTTPS&#x27;e yönlendirilmiyor</summary>
           <p>Ziyaretçiler şifresiz bağlantıda kalabilir; ağdaki herkes trafiği okuyabilir.</p>
           <p class="oneri">▸ <b>Çözüm:</b> Tüm HTTP isteklerini 301 ile HTTPS&#x27;e yönlendir.</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#ef4444">
+        <details class="bulgu" data-s="YÜKSEK" style="border-left-color:#ef4444">
           <summary><span class="rozet" style="background:#ef4444">YÜKSEK</span>
             <span class="modul">HTTP</span> HSTS başlığı yok</summary>
           <p>Tarayıcı HTTPS&#x27;i zorunlu tutmuyor; SSL-strip saldırısına açık.</p>
           <p class="oneri">▸ <b>Çözüm:</b> Strict-Transport-Security: max-age=31536000; includeSubDomains</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#f59e0b">
-          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
-            <span class="modul">ALT-ALAN</span> 1 hassas görünen alt alan adı herkese açık</summary>
-          <p>Geliştirme, test veya yönetim ortamları genellikle daha zayıf korunur ve saldırganların ilk hedefidir.</p>
-          <p class="oneri">▸ <b>Çözüm:</b> Bu ortamları VPN/IP kısıtlaması arkasına al veya kaldır.</p>
-          <pre>dev.example.com</pre>
-        </details>
-        <details class="bulgu" style="border-left-color:#f59e0b">
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
           <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
             <span class="modul">HTTP</span> Content-Security-Policy yok</summary>
           <p>XSS saldırılarına karşı ikinci savunma hattı eksik.</p>
           <p class="oneri">▸ <b>Çözüm:</b> Önce Content-Security-Policy-Report-Only ile başla.</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#f59e0b">
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
           <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
             <span class="modul">HTTP</span> Clickjacking koruması yok</summary>
           <p>Site başka bir sayfaya iframe ile gömülebilir.</p>
           <p class="oneri">▸ <b>Çözüm:</b> X-Frame-Options: DENY (veya CSP frame-ancestors &#x27;none&#x27;)</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#3b82f6">
-          <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
-            <span class="modul">DNS</span> CAA kaydı yok</summary>
-          <p>Herhangi bir sertifika otoritesi bu alan adı için sertifika üretebilir.</p>
-          <p class="oneri">▸ <b>Çözüm:</b> CAA kaydı ekle: 0 issue &quot;letsencrypt.org&quot;</p>
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">HTTP</span> &#x27;PHPSESSID&#x27; çerezinde eksik bayrak: Secure, HttpOnly, SameSite</summary>
+          <p>Oturum çerezleri çalınabilir veya CSRF&#x27;e açık olabilir.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Çerezleri Secure; HttpOnly; SameSite=Lax ile gönder.</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#3b82f6">
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">CVE</span> nginx 1.18.0: Debian güvenlik veritabanında 49 olası açık (CVE-2026-132779, CVE-2026-125283, CVE-2026-123640…)</summary>
+          <p>Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.
+• CVE-2026-132779: When NGINX Plus or NGINX Open Source is configured to use TLS 1.3 early data using the ssl_early_data on directive, an attacker can use a specially crafted TLS 1.3 connection to dr… (düzeltildi: 1.22.1-9+deb12u12)
+• CVE-2026-125283: When NGINX Plus or NGINX Open Source is configured to use the try_files and alias directives with a map variable, certain combinations of regular expression captures in map and try… (düzeltildi: 1.22.1-9+deb12u11)
+• CVE-2026-123640: Description When NGINX Plus or NGINX Open Source is configured with the ngx_stream_ssl_preread_module module, a specially crafted ClientHello message from an unauthenticated attack… (düzeltildi: 1.22.1-9+deb12u11)
+• CVE-2026-123634: This issue occurs when NGINX Plus or NGINX Open Source is configured as a proxy, the proxied server name includes variables, and a Server Side Includes (SSI) or mirror directive se… (düzeltildi: 1.22.1-9+deb12u11)
+• CVE-2026-123633: When NGINX Plus or NGINX Open Source is configured to use HTTP/2 for client connections and proxy client requests to a backend, a specially crafted request can result in use-after-… (düzeltildi: 1.22.1-9+deb12u11)
+• CVE-2026-123007: This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2. (düzeltildi: 1.22.1-9+deb12u11)
+• CVE-2026-121810: Description: This issue affects NGINX Plus and NGINX Open Source configurations that use HTTP/3. (düzeltildi: 1.26.3-3+deb13u11)
+• CVE-2026-120967: When NGINX Plus or NGINX Open Source is configured to require client certificates (&quot;ssl_verify_client on&quot;) in a non-default stream virtual server, a remote attacker could bypass ve… (düzeltildi: 1.26.3-3+deb13u11)
+• … ve 41 kayıt daha</p>
+          <p class="oneri">▸ <b>Çözüm:</b> nginx paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat.</p>
+          <pre>OSV.dev · Debian/nginx@1.18.0 · 59 CVE</pre>
+        </details>
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">CVE</span> PHP 7.4.3: Debian güvenlik veritabanında 14 olası açık (CVE-2026-17543, CVE-2026-7260, CVE-2026-6722…)</summary>
+          <p>Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.
+• CVE-2026-17543, CVE-2026-7260: Debian güvenlik bülteni DLA-4733-1 (2 CVE) (düzeltildi: 7.4.33-1+deb11u12)
+• CVE-2026-6722, CVE-2026-6735, CVE-2026-7258: Debian güvenlik bülteni DLA-4586-1 (6 CVE) (düzeltildi: 7.4.33-1+deb11u11)
+• CVE-2025-14178: Debian güvenlik bülteni DLA-4447-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u10)
+• CVE-2025-1220, CVE-2025-1735, CVE-2025-6491: Debian güvenlik bülteni DLA-4254-1 (3 CVE) (düzeltildi: 7.4.33-1+deb11u9)
+• CVE-2025-1217, CVE-2025-1219, CVE-2025-1734: Debian güvenlik bülteni DLA-4088-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u8)
+• CVE-2024-11233, CVE-2024-11234, CVE-2024-11236: Debian güvenlik bülteni DLA-3986-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u7)
+• CVE-2023-3823, CVE-2023-3824, CVE-2024-2756: Debian güvenlik bülteni DSA-5660-1 (4 CVE) (düzeltildi: 7.4.33-1+deb11u5)
+• CVE-2023-3247: Debian güvenlik bülteni DSA-5424-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u4)
+• … ve 6 kayıt daha</p>
+          <p class="oneri">▸ <b>Çözüm:</b> PHP paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat.</p>
+          <pre>OSV.dev · Debian/php7.4@7.4.3 · 45 CVE</pre>
+        </details>
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">CVE</span> jQuery 1.12.4: 4 bilinen açık (CVE-2020-11023, CVE-2020-11022, CVE-2019-11358…)</summary>
+          <p>Sayfada kullanılan jQuery 1.12.4 sürümünde OSV.dev&#x27;de kayıtlı bilinen güvenlik açıkları var.
+• CVE-2020-11023 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)
+• CVE-2020-11022 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)
+• CVE-2019-11358 [orta]: XSS in jQuery as used in Drupal, Backdrop CMS, and other products (düzeltildi: 3.4.0)
+• CVE-2015-9251 [orta]: Cross-Site Scripting (XSS) in jquery (düzeltildi: 3.0.0)</p>
+          <p class="oneri">▸ <b>Çözüm:</b> jQuery kütüphanesini en az 3.5.0 sürümüne (tercihen en güncel kararlı sürüme) yükselt.</p>
+          <pre>OSV.dev · npm/jquery@1.12.4 · 4 CVE</pre>
+        </details>
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">CVE</span> Bootstrap 3.3.7: 7 bilinen açık (CVE-2024-6485, CVE-2019-8331, CVE-2018-20677…)</summary>
+          <p>Sayfada kullanılan Bootstrap 3.3.7 sürümünde OSV.dev&#x27;de kayıtlı bilinen güvenlik açıkları var.
+• CVE-2024-6485 [orta]: Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes (bu sürüm hattında düzeltme yok)
+• CVE-2019-8331 [orta]: Bootstrap Vulnerable to Cross-Site Scripting (düzeltildi: 3.4.1)
+• CVE-2018-20677 [orta]: bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)
+• CVE-2018-20676 [orta]: XSS vulnerability that affects bootstrap (düzeltildi: 3.4.0)
+• CVE-2018-14042 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)
+• CVE-2018-14040 [orta]: Bootstrap vulnerable to Cross-Site Scripting (XSS) (düzeltildi: 3.4.0)
+• CVE-2016-10735 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Bootstrap kütüphanesini en az 3.4.1 sürümüne (tercihen en güncel kararlı sürüme) yükselt. Bazı açıkların bu sürüm hattında düzeltmesi yok (destek bitmiş olabilir); güncel bir ana sürüme geçişi planla.</p>
+          <pre>OSV.dev · npm/bootstrap@3.3.7 · 7 CVE</pre>
+        </details>
+        <details class="bulgu" data-s="ORTA" style="border-left-color:#f59e0b">
+          <summary><span class="rozet" style="background:#f59e0b">ORTA</span>
+            <span class="modul">JS-SIR</span> Herkese açık JS içinde Google API anahtarı</summary>
+          <p>Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku.</p>
+          <pre>https://demo-magaza.example/js/uygulama.js  →  AIzaSy…XXXX</pre>
+        </details>
+        <details class="bulgu" data-s="DÜŞÜK" style="border-left-color:#3b82f6">
           <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
             <span class="modul">HTTP</span> X-Content-Type-Options yok</summary>
           <p>Tarayıcı MIME türünü tahmin edebilir (MIME sniffing).</p>
           <p class="oneri">▸ <b>Çözüm:</b> X-Content-Type-Options: nosniff</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#3b82f6">
+        <details class="bulgu" data-s="DÜŞÜK" style="border-left-color:#3b82f6">
           <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
             <span class="modul">HTTP</span> Referrer-Policy yok</summary>
           <p>URL&#x27;lerdeki hassas bilgiler başka sitelere sızabilir.</p>
           <p class="oneri">▸ <b>Çözüm:</b> Referrer-Policy: strict-origin-when-cross-origin</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#3b82f6">
+        <details class="bulgu" data-s="DÜŞÜK" style="border-left-color:#3b82f6">
           <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
             <span class="modul">HTTP</span> Permissions-Policy yok</summary>
           <p>Kamera, mikrofon, konum gibi API&#x27;ler kısıtlanmamış.</p>
           <p class="oneri">▸ <b>Çözüm:</b> Permissions-Policy: camera=(), microphone=(), geolocation=()</p>
           
         </details>
-        <details class="bulgu" style="border-left-color:#64748b">
+        <details class="bulgu" data-s="DÜŞÜK" style="border-left-color:#3b82f6">
+          <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
+            <span class="modul">HTTP</span> &#x27;server&#x27; başlığı yazılım sürümünü sızdırıyor</summary>
+          <p>Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Sürüm bilgisini başlıklardan kaldır.</p>
+          <pre>server: nginx/1.18.0</pre>
+        </details>
+        <details class="bulgu" data-s="DÜŞÜK" style="border-left-color:#3b82f6">
+          <summary><span class="rozet" style="background:#3b82f6">DÜŞÜK</span>
+            <span class="modul">HTTP</span> &#x27;x-powered-by&#x27; başlığı yazılım sürümünü sızdırıyor</summary>
+          <p>Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Sürüm bilgisini başlıklardan kaldır.</p>
+          <pre>x-powered-by: PHP/7.4.3</pre>
+        </details>
+        <details class="bulgu" data-s="BİLGİ" style="border-left-color:#64748b">
+          <summary><span class="rozet" style="background:#64748b">BİLGİ</span>
+            <span class="modul">TEKNOLOJİ</span> WAF/CDN koruması tespit edilmedi</summary>
+          <p>Sunucu doğrudan internete açık görünüyor; DDoS ve bot saldırılarına daha savunmasız.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Cloudflare gibi ücretsiz bir WAF/CDN katmanı düşün.</p>
+          
+        </details>
+        <details class="bulgu" data-s="BİLGİ" style="border-left-color:#64748b">
+          <summary><span class="rozet" style="background:#64748b">BİLGİ</span>
+            <span class="modul">JS-SIR</span> Herkese açık JS içinde Firebase veritabanı</summary>
+          <p>Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı.</p>
+          <p class="oneri">▸ <b>Çözüm:</b> Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku.</p>
+          <pre>https://demo-magaza.example/js/uygulama.js  →  https:….com</pre>
+        </details>
+        <details class="bulgu" data-s="BİLGİ" style="border-left-color:#64748b">
           <summary><span class="rozet" style="background:#64748b">BİLGİ</span>
             <span class="modul">İFŞA</span> security.txt yok</summary>
           <p>Açık bulan iyi niyetli araştırmacılar sana nasıl ulaşacağını bilemez.</p>
@@ -106,11 +208,27 @@
           
         </details>
  <h2>&gt; TLS</h2>
- <p class="soluk">TLSv1.3 · SSL Corporation ·
-   71 gün kaldı</p>
- <h2>&gt; TEKNOLOJİLER</h2><p><span class="etiket">Cloudflare <i>CDN/WAF</i></span></p>
- <h2>&gt; PORTLAR</h2><p class="soluk">104.20.23.154 · açık: 80, 443, 8080, 8443</p>
- <h2>&gt; ALT ALAN ADLARI (5)</h2><ul class="alt"><li>dev.example.com</li><li>m.example.com</li><li>products.example.com</li><li>support.example.com</li><li>www.example.com</li></ul>
- <footer>AlperX v2.0.0 · Geliştirici: Eren Yılmaz · MIT Lisansı<br>
+ <p class="soluk">- · - ·
+   - gün kaldı</p>
+ <h2>&gt; TEKNOLOJİLER</h2><p><span class="etiket">nginx <i>Web sunucusu</i></span> <span class="etiket">PHP <i>Dil</i></span> <span class="etiket">jQuery <i>JS kütüphanesi</i></span> <span class="etiket">Bootstrap <i>CSS</i></span></p>
+ <h2>&gt; PORTLAR</h2><p class="soluk">-</p>
+ <h2>&gt; ALT ALAN ADLARI (0)</h2><ul class="alt"><li>Bulunamadı</li></ul>
+ <h2>&gt; CVE EŞLEŞTİRME (OSV.dev)</h2><table class="cve"><tr><th>Bileşen</th><th>Açık</th><th>Örnekler</th></tr><tr><td>nginx 1.18.0</td><td>49</td><td>CVE-2026-132779, CVE-2026-125283, CVE-2026-123640, CVE-2026-123634, CVE-2026-123633, CVE-2026-123007</td></tr><tr><td>PHP 7.4.3</td><td>14</td><td>CVE-2026-17543, CVE-2026-6722, CVE-2025-14178, CVE-2025-1220, CVE-2025-1217, CVE-2024-11233</td></tr><tr><td>jQuery 1.12.4</td><td>4</td><td>CVE-2020-11023, CVE-2020-11022, CVE-2019-11358, CVE-2015-9251</td></tr><tr><td>Bootstrap 3.3.7</td><td>7</td><td>CVE-2024-6485, CVE-2019-8331, CVE-2018-20677, CVE-2018-20676, CVE-2018-14042, CVE-2018-14040</td></tr></table>
+ <footer>AlperX v3.0.0 · Geliştirici: Eren Yılmaz · MIT Lisansı<br>
  Bu rapor yalnızca yetkili güvenlik denetimi amacıyla üretilmiştir.</footer>
-</div></body></html>
+</div><script>(function(){
+var d=document,bs=d.querySelectorAll('.filtre button'),ara=d.getElementById('ara'),
+b=d.querySelectorAll('.bulgu'),say=d.getElementById('gorunen'),acik={};
+bs.forEach(function(x){acik[x.dataset.s]=true;});
+function uygula(){var q=(ara.value||'').toLocaleLowerCase('tr'),n=0;
+b.forEach(function(e){var g=acik[e.dataset.s]&&(!q||e.textContent.toLocaleLowerCase('tr').indexOf(q)>=0);
+e.hidden=!g;if(g)n++;});say.textContent=n;}
+bs.forEach(function(x){x.addEventListener('click',function(){
+if(x.dataset.s==='HEPSI'){var t=!Object.keys(acik).filter(function(k){return k!=='HEPSI';}).every(function(k){return acik[k];});
+bs.forEach(function(y){acik[y.dataset.s]=t;y.classList.toggle('kapali',!t);});}
+else{acik[x.dataset.s]=!acik[x.dataset.s];x.classList.toggle('kapali',!acik[x.dataset.s]);}
+uygula();});});
+ara.addEventListener('input',uygula);
+d.getElementById('ac').addEventListener('click',function(){b.forEach(function(e){if(!e.hidden)e.open=true;});});
+d.getElementById('kapa').addEventListener('click',function(){b.forEach(function(e){e.open=false;});});
+uygula();})();</script></body></html>

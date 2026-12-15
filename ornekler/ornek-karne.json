@@ -1,35 +1,20 @@
 {
-  "arac": "AlperX 2.0.0",
-  "hedef": "example.com",
-  "baslangic": "2026-12-13T12:06:44+00:00",
+  "arac": "AlperX 3.0.0",
+  "hedef": "demo-magaza.example",
+  "baslangic": "2026-12-15T14:26:53+00:00",
   "karne": {
-    "puan": 62,
-    "harf": "DC",
-    "yorum": "Zayıf. Ciddi eksikler var.",
+    "puan": 27,
+    "harf": "FF",
+    "yorum": "Kaldı. Kapı ardına kadar açık.",
     "sayim": {
-      "DÜŞÜK": 4,
-      "ORTA": 3,
       "YÜKSEK": 2,
-      "BİLGİ": 1
+      "ORTA": 8,
+      "DÜŞÜK": 5,
+      "BİLGİ": 3,
+      "KRİTİK": 1
     }
   },
   "bulgular": [
-    {
-      "modul": "DNS",
-      "seviye": "DÜŞÜK",
-      "baslik": "CAA kaydı yok",
-      "aciklama": "Herhangi bir sertifika otoritesi bu alan adı için sertifika üretebilir.",
-      "oneri": "CAA kaydı ekle: 0 issue \"letsencrypt.org\"",
-      "kanit": ""
-    },
-    {
-      "modul": "ALT-ALAN",
-      "seviye": "ORTA",
-      "baslik": "1 hassas görünen alt alan adı herkese açık",
-      "aciklama": "Geliştirme, test veya yönetim ortamları genellikle daha zayıf korunur ve saldırganların ilk hedefidir.",
-      "oneri": "Bu ortamları VPN/IP kısıtlaması arkasına al veya kaldır.",
-      "kanit": "dev.example.com"
-    },
     {
       "modul": "HTTP",
       "seviye": "YÜKSEK",
@@ -87,6 +72,94 @@
       "kanit": ""
     },
     {
+      "modul": "HTTP",
+      "seviye": "DÜŞÜK",
+      "baslik": "'server' başlığı yazılım sürümünü sızdırıyor",
+      "aciklama": "Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar.",
+      "oneri": "Sürüm bilgisini başlıklardan kaldır.",
+      "kanit": "server: nginx/1.18.0"
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "DÜŞÜK",
+      "baslik": "'x-powered-by' başlığı yazılım sürümünü sızdırıyor",
+      "aciklama": "Saldırgan bilinen açıkları (CVE) doğrudan bu sürüme göre arar.",
+      "oneri": "Sürüm bilgisini başlıklardan kaldır.",
+      "kanit": "x-powered-by: PHP/7.4.3"
+    },
+    {
+      "modul": "HTTP",
+      "seviye": "ORTA",
+      "baslik": "'PHPSESSID' çerezinde eksik bayrak: Secure, HttpOnly, SameSite",
+      "aciklama": "Oturum çerezleri çalınabilir veya CSRF'e açık olabilir.",
+      "oneri": "Çerezleri Secure; HttpOnly; SameSite=Lax ile gönder.",
+      "kanit": ""
+    },
+    {
+      "modul": "TEKNOLOJİ",
+      "seviye": "BİLGİ",
+      "baslik": "WAF/CDN koruması tespit edilmedi",
+      "aciklama": "Sunucu doğrudan internete açık görünüyor; DDoS ve bot saldırılarına daha savunmasız.",
+      "oneri": "Cloudflare gibi ücretsiz bir WAF/CDN katmanı düşün.",
+      "kanit": ""
+    },
+    {
+      "modul": "CVE",
+      "seviye": "ORTA",
+      "baslik": "nginx 1.18.0: Debian güvenlik veritabanında 49 olası açık (CVE-2026-132779, CVE-2026-125283, CVE-2026-123640…)",
+      "aciklama": "Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.\n• CVE-2026-132779: When NGINX Plus or NGINX Open Source is configured to use TLS 1.3 early data using the ssl_early_data on directive, an attacker can use a specially crafted TLS 1.3 connection to dr… (düzeltildi: 1.22.1-9+deb12u12)\n• CVE-2026-125283: When NGINX Plus or NGINX Open Source is configured to use the try_files and alias directives with a map variable, certain combinations of regular expression captures in map and try… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123640: Description When NGINX Plus or NGINX Open Source is configured with the ngx_stream_ssl_preread_module module, a specially crafted ClientHello message from an unauthenticated attack… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123634: This issue occurs when NGINX Plus or NGINX Open Source is configured as a proxy, the proxied server name includes variables, and a Server Side Includes (SSI) or mirror directive se… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123633: When NGINX Plus or NGINX Open Source is configured to use HTTP/2 for client connections and proxy client requests to a backend, a specially crafted request can result in use-after-… (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-123007: This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2. (düzeltildi: 1.22.1-9+deb12u11)\n• CVE-2026-121810: Description: This issue affects NGINX Plus and NGINX Open Source configurations that use HTTP/3. (düzeltildi: 1.26.3-3+deb13u11)\n• CVE-2026-120967: When NGINX Plus or NGINX Open Source is configured to require client certificates (\"ssl_verify_client on\") in a non-default stream virtual server, a remote attacker could bypass ve… (düzeltildi: 1.26.3-3+deb13u11)\n• … ve 41 kayıt daha",
+      "oneri": "nginx paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat.",
+      "kanit": "OSV.dev · Debian/nginx@1.18.0 · 59 CVE"
+    },
+    {
+      "modul": "CVE",
+      "seviye": "ORTA",
+      "baslik": "PHP 7.4.3: Debian güvenlik veritabanında 14 olası açık (CVE-2026-17543, CVE-2026-7260, CVE-2026-6722…)",
+      "aciklama": "Sunucunun kendini tanıttığı sürüm için Debian güvenlik veritabanında yamalanmış açıklar var. Dağıtımın (Ubuntu/Debian) yamaları eski sürüm numarasına geri taşımış olabilir; paket güncel değilse bu açıklar gerçektir.\n• CVE-2026-17543, CVE-2026-7260: Debian güvenlik bülteni DLA-4733-1 (2 CVE) (düzeltildi: 7.4.33-1+deb11u12)\n• CVE-2026-6722, CVE-2026-6735, CVE-2026-7258: Debian güvenlik bülteni DLA-4586-1 (6 CVE) (düzeltildi: 7.4.33-1+deb11u11)\n• CVE-2025-14178: Debian güvenlik bülteni DLA-4447-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u10)\n• CVE-2025-1220, CVE-2025-1735, CVE-2025-6491: Debian güvenlik bülteni DLA-4254-1 (3 CVE) (düzeltildi: 7.4.33-1+deb11u9)\n• CVE-2025-1217, CVE-2025-1219, CVE-2025-1734: Debian güvenlik bülteni DLA-4088-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u8)\n• CVE-2024-11233, CVE-2024-11234, CVE-2024-11236: Debian güvenlik bülteni DLA-3986-1 (5 CVE) (düzeltildi: 7.4.33-1+deb11u7)\n• CVE-2023-3823, CVE-2023-3824, CVE-2024-2756: Debian güvenlik bülteni DSA-5660-1 (4 CVE) (düzeltildi: 7.4.33-1+deb11u5)\n• CVE-2023-3247: Debian güvenlik bülteni DSA-5424-1 (1 CVE) (düzeltildi: 7.4.33-1+deb11u4)\n• … ve 6 kayıt daha",
+      "oneri": "PHP paketini dağıtımın güvenlik güncellemeleriyle güncelle (apt upgrade) ve Server başlığında sürüm göstermeyi kapat.",
+      "kanit": "OSV.dev · Debian/php7.4@7.4.3 · 45 CVE"
+    },
+    {
+      "modul": "CVE",
+      "seviye": "ORTA",
+      "baslik": "jQuery 1.12.4: 4 bilinen açık (CVE-2020-11023, CVE-2020-11022, CVE-2019-11358…)",
+      "aciklama": "Sayfada kullanılan jQuery 1.12.4 sürümünde OSV.dev'de kayıtlı bilinen güvenlik açıkları var.\n• CVE-2020-11023 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)\n• CVE-2020-11022 [orta]: Potential XSS vulnerability in jQuery (düzeltildi: 3.5.0)\n• CVE-2019-11358 [orta]: XSS in jQuery as used in Drupal, Backdrop CMS, and other products (düzeltildi: 3.4.0)\n• CVE-2015-9251 [orta]: Cross-Site Scripting (XSS) in jquery (düzeltildi: 3.0.0)",
+      "oneri": "jQuery kütüphanesini en az 3.5.0 sürümüne (tercihen en güncel kararlı sürüme) yükselt.",
+      "kanit": "OSV.dev · npm/jquery@1.12.4 · 4 CVE"
+    },
+    {
+      "modul": "CVE",
+      "seviye": "ORTA",
+      "baslik": "Bootstrap 3.3.7: 7 bilinen açık (CVE-2024-6485, CVE-2019-8331, CVE-2018-20677…)",
+      "aciklama": "Sayfada kullanılan Bootstrap 3.3.7 sürümünde OSV.dev'de kayıtlı bilinen güvenlik açıkları var.\n• CVE-2024-6485 [orta]: Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes (bu sürüm hattında düzeltme yok)\n• CVE-2019-8331 [orta]: Bootstrap Vulnerable to Cross-Site Scripting (düzeltildi: 3.4.1)\n• CVE-2018-20677 [orta]: bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)\n• CVE-2018-20676 [orta]: XSS vulnerability that affects bootstrap (düzeltildi: 3.4.0)\n• CVE-2018-14042 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)\n• CVE-2018-14040 [orta]: Bootstrap vulnerable to Cross-Site Scripting (XSS) (düzeltildi: 3.4.0)\n• CVE-2016-10735 [orta]: Bootstrap Cross-site Scripting vulnerability (düzeltildi: 3.4.0)",
+      "oneri": "Bootstrap kütüphanesini en az 3.4.1 sürümüne (tercihen en güncel kararlı sürüme) yükselt. Bazı açıkların bu sürüm hattında düzeltmesi yok (destek bitmiş olabilir); güncel bir ana sürüme geçişi planla.",
+      "kanit": "OSV.dev · npm/bootstrap@3.3.7 · 7 CVE"
+    },
+    {
+      "modul": "JS-SIR",
+      "seviye": "ORTA",
+      "baslik": "Herkese açık JS içinde Google API anahtarı",
+      "aciklama": "Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı.",
+      "oneri": "Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku.",
+      "kanit": "https://demo-magaza.example/js/uygulama.js  →  AIzaSy…XXXX"
+    },
+    {
+      "modul": "JS-SIR",
+      "seviye": "BİLGİ",
+      "baslik": "Herkese açık JS içinde Firebase veritabanı",
+      "aciklama": "Tarayıcıya gönderilen her dosyayı herkes okuyabilir. Bu anahtar çalınmış sayılmalı.",
+      "oneri": "Anahtarı HEMEN iptal et/yenile, sunucu tarafına taşı ve ortam değişkeninden oku.",
+      "kanit": "https://demo-magaza.example/js/uygulama.js  →  https:….com"
+    },
+    {
+      "modul": "İFŞA",
+      "seviye": "KRİTİK",
+      "baslik": ".env dosyası herkese açık (şifreler/API anahtarları)",
+      "aciklama": "Bu dosya saldırganlara doğrudan iç bilgi veya erişim sağlayabilir.",
+      "oneri": "/.env yolunu sunucuda engelle ve dosyayı web kökünden kaldır.",
+      "kanit": "https://demo-magaza.example/.env"
+    },
+    {
       "modul": "İFŞA",
       "seviye": "BİLGİ",
       "baslik": "security.txt yok",
@@ -96,82 +169,621 @@
     }
   ],
   "veriler": {
-    "dns": {
-      "A": [
-        "172.66.147.243",
-        "104.20.23.154"
-      ],
-      "AAAA": [
-        "2606:4700:10::6814:179a",
-        "2606:4700:10::ac42:93f3"
-      ],
-      "MX": [
-        "0 ."
-      ],
-      "NS": [
-        "hera.ns.cloudflare.com.",
-        "elliott.ns.cloudflare.com."
-      ],
-      "TXT": [
-        "v=spf1 -all",
-        "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"
-      ],
-      "CAA": []
-    },
-    "dmarc": [
-      "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
-    ],
-    "alt_alanlar": [
-      "dev.example.com",
-      "m.example.com",
-      "products.example.com",
-      "support.example.com",
-      "www.example.com"
-    ],
-    "ele_gecirme": [],
-    "tls": {
-      "protokol": "TLSv1.3",
-      "sifre": "TLS_AES_256_GCM_SHA384",
-      "veren": "SSL Corporation",
-      "bitis": "2027-02-22T23:53:08+00:00",
-      "kalan_gun": 71,
-      "san": [
-        "example.com",
-        "*.example.com"
-      ]
-    },
     "http": {
       "durum": 200,
-      "son_url": "https://example.com/",
+      "son_url": "https://demo-magaza.example/",
       "basliklar": {
-        "date": "Sun, 13 Dec 2026 12:06:47 GMT",
+        "server": "nginx/1.18.0",
+        "date": "Tue, 15 Dec 2026 14:26:53 GMT",
         "content-type": "text/html; charset=utf-8",
-        "transfer-encoding": "chunked",
-        "connection": "close",
-        "server": "cloudflare",
-        "last-modified": "Sat, 12 Dec 2026 13:58:34 GMT",
-        "allow": "GET, HEAD",
-        "accept-ranges": "bytes",
-        "age": "5",
-        "cf-cache-status": "HIT",
-        "cf-ray": "a694d84038375ef5-PDX",
-        "alt-svc": "h3=\":443\"; ma=86400"
+        "x-powered-by": "PHP/7.4.3",
+        "set-cookie": "PHPSESSID=abc123; path=/",
+        "content-length": "343"
       }
     },
     "teknoloji": {
       "bulunan": {
-        "Cloudflare": "CDN/WAF"
+        "nginx": "Web sunucusu",
+        "PHP": "Dil",
+        "jQuery": "JS kütüphanesi",
+        "Bootstrap": "CSS"
       },
-      "surumler": {}
+      "surumler": {
+        "nginx": "1.18.0",
+        "PHP": "7.4.3",
+        "jQuery": "1.12.4",
+        "Bootstrap": "3.3.7"
+      }
     },
-    "portlar": {
-      "ip": "104.20.23.154",
-      "acik": [
-        80,
-        443,
-        8080,
-        8443
-      ]
-    }
+    "cve": {
+      "nginx": {
+        "surum": "1.18.0",
+        "kaynak": "Debian/nginx",
+        "aciklar": [
+          {
+            "id": "DEBIAN-CVE-2026-132779",
+            "cve": [
+              "CVE-2026-132779"
+            ],
+            "duzeltme": "1.22.1-9+deb12u12"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-125283",
+            "cve": [
+              "CVE-2026-125283"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-123640",
+            "cve": [
+              "CVE-2026-123640"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-123634",
+            "cve": [
+              "CVE-2026-123634"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-123633",
+            "cve": [
+              "CVE-2026-123633"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-123007",
+            "cve": [
+              "CVE-2026-123007"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-121810",
+            "cve": [
+              "CVE-2026-121810"
+            ],
+            "duzeltme": "1.26.3-3+deb13u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-120967",
+            "cve": [
+              "CVE-2026-120967"
+            ],
+            "duzeltme": "1.26.3-3+deb13u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-118899",
+            "cve": [
+              "CVE-2026-118899"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-113425",
+            "cve": [
+              "CVE-2026-113425"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-97629",
+            "cve": [
+              "CVE-2026-97629"
+            ],
+            "duzeltme": "1.26.3-3+deb13u10"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-97205",
+            "cve": [
+              "CVE-2026-97205"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-95101",
+            "cve": [
+              "CVE-2026-95101"
+            ],
+            "duzeltme": "1.26.3-3+deb13u10"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-93479",
+            "cve": [
+              "CVE-2026-93479"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-90439",
+            "cve": [
+              "CVE-2026-90439"
+            ],
+            "duzeltme": "1.30.4-7"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-60005",
+            "cve": [
+              "CVE-2026-60005"
+            ],
+            "duzeltme": "1.22.1-9+deb12u10"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-56434",
+            "cve": [
+              "CVE-2026-56434"
+            ],
+            "duzeltme": "1.22.1-9+deb12u10"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-48142",
+            "cve": [
+              "CVE-2026-48142"
+            ],
+            "duzeltme": "1.22.1-9+deb12u9"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42946",
+            "cve": [
+              "CVE-2026-42946"
+            ],
+            "duzeltme": "1.22.1-9+deb12u8"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42945",
+            "cve": [
+              "CVE-2026-42945"
+            ],
+            "duzeltme": "1.22.1-9+deb12u7"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42934",
+            "cve": [
+              "CVE-2026-42934"
+            ],
+            "duzeltme": "1.22.1-9+deb12u7"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42926",
+            "cve": [
+              "CVE-2026-42926"
+            ],
+            "duzeltme": "1.30.0-4"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42533",
+            "cve": [
+              "CVE-2026-42533"
+            ],
+            "duzeltme": "1.22.1-9+deb12u10"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-42055",
+            "cve": [
+              "CVE-2026-42055"
+            ],
+            "duzeltme": "1.22.1-9+deb12u9"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-40701",
+            "cve": [
+              "CVE-2026-40701"
+            ],
+            "duzeltme": "1.22.1-9+deb12u7"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-40460",
+            "cve": [
+              "CVE-2026-40460"
+            ],
+            "duzeltme": "1.26.3-3+deb13u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-32647",
+            "cve": [
+              "CVE-2026-32647"
+            ],
+            "duzeltme": "1.22.1-9+deb12u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-28755",
+            "cve": [
+              "CVE-2026-28755"
+            ],
+            "duzeltme": "1.28.3-2"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-28753",
+            "cve": [
+              "CVE-2026-28753"
+            ],
+            "duzeltme": "1.22.1-9+deb12u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-27784",
+            "cve": [
+              "CVE-2026-27784"
+            ],
+            "duzeltme": "1.22.1-9+deb12u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-27654",
+            "cve": [
+              "CVE-2026-27654"
+            ],
+            "duzeltme": "1.22.1-9+deb12u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-27651",
+            "cve": [
+              "CVE-2026-27651"
+            ],
+            "duzeltme": "1.22.1-9+deb12u5"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-15176",
+            "cve": [
+              "CVE-2026-15176"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-9256",
+            "cve": [
+              "CVE-2026-9256"
+            ],
+            "duzeltme": "1.22.1-9+deb12u8"
+          },
+          {
+            "id": "DEBIAN-CVE-2026-1642",
+            "cve": [
+              "CVE-2026-1642"
+            ],
+            "duzeltme": "1.22.1-9+deb12u4"
+          },
+          {
+            "id": "DEBIAN-CVE-2025-53859",
+            "cve": [
+              "CVE-2025-53859"
+            ],
+            "duzeltme": "1.22.1-9+deb12u3"
+          },
+          {
+            "id": "DEBIAN-CVE-2025-23419",
+            "cve": [
+              "CVE-2025-23419"
+            ],
+            "duzeltme": "1.22.1-9+deb12u1"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-35200",
+            "cve": [
+              "CVE-2024-35200"
+            ],
+            "duzeltme": "1.26.0-2"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-34161",
+            "cve": [
+              "CVE-2024-34161"
+            ],
+            "duzeltme": "1.26.0-2"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-33452",
+            "cve": [
+              "CVE-2024-33452"
+            ],
+            "duzeltme": "1.22.0-3"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-32760",
+            "cve": [
+              "CVE-2024-32760"
+            ],
+            "duzeltme": "1.26.0-2"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-31079",
+            "cve": [
+              "CVE-2024-31079"
+            ],
+            "duzeltme": "1.26.0-2"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-24990",
+            "cve": [
+              "CVE-2024-24990"
+            ],
+            "duzeltme": "1.26.0-1"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-24989",
+            "cve": [
+              "CVE-2024-24989"
+            ],
+            "duzeltme": "1.26.0-1"
+          },
+          {
+            "id": "DEBIAN-CVE-2024-7347",
+            "cve": [
+              "CVE-2024-7347"
+            ],
+            "duzeltme": "1.22.1-9+deb12u2"
+          },
+          {
+            "id": "DLA-4918-1",
+            "cve": [
+              "CVE-2023-44487",
+              "CVE-2026-113425",
+              "CVE-2026-118899",
+              "CVE-2026-123007",
+              "CVE-2026-123633",
+              "CVE-2026-123634",
+              "CVE-2026-123640",
+              "CVE-2026-125283",
+              "CVE-2026-15176",
+              "CVE-2026-93479",
+              "CVE-2026-97205"
+            ],
+            "duzeltme": "1.22.1-9+deb12u11"
+          },
+          {
+            "id": "DEBIAN-CVE-2022-41742",
+            "cve": [
+              "CVE-2022-41742"
+            ],
+            "duzeltme": "1.22.1-1"
+          },
+          {
+            "id": "DEBIAN-CVE-2022-41741",
+            "cve": [
+              "CVE-2022-41741"
+            ],
+            "duzeltme": "1.22.1-1"
+          },
+          {
+            "id": "DEBIAN-CVE-2020-36309",
+            "cve": [
+              "CVE-2020-36309"
+            ],
+            "duzeltme": "1.22.0-3"
+          }
+        ]
+      },
+      "PHP": {
+        "surum": "7.4.3",
+        "kaynak": "Debian/php7.4",
+        "aciklar": [
+          {
+            "id": "DLA-4733-1",
+            "cve": [
+              "CVE-2026-17543",
+              "CVE-2026-7260"
+            ],
+            "duzeltme": "7.4.33-1+deb11u12"
+          },
+          {
+            "id": "DLA-4586-1",
+            "cve": [
+              "CVE-2026-6722",
+              "CVE-2026-6735",
+              "CVE-2026-7258",
+              "CVE-2026-7261",
+              "CVE-2026-7262",
+              "CVE-2026-7568"
+            ],
+            "duzeltme": "7.4.33-1+deb11u11"
+          },
+          {
+            "id": "DLA-4447-1",
+            "cve": [
+              "CVE-2025-14178"
+            ],
+            "duzeltme": "7.4.33-1+deb11u10"
+          },
+          {
+            "id": "DLA-4254-1",
+            "cve": [
+              "CVE-2025-1220",
+              "CVE-2025-1735",
+              "CVE-2025-6491"
+            ],
+            "duzeltme": "7.4.33-1+deb11u9"
+          },
+          {
+            "id": "DLA-4088-1",
+            "cve": [
+              "CVE-2025-1217",
+              "CVE-2025-1219",
+              "CVE-2025-1734",
+              "CVE-2025-1736",
+              "CVE-2025-1861"
+            ],
+            "duzeltme": "7.4.33-1+deb11u8"
+          },
+          {
+            "id": "DLA-3986-1",
+            "cve": [
+              "CVE-2024-11233",
+              "CVE-2024-11234",
+              "CVE-2024-11236",
+              "CVE-2024-8929",
+              "CVE-2024-8932"
+            ],
+            "duzeltme": "7.4.33-1+deb11u7"
+          },
+          {
+            "id": "DSA-5660-1",
+            "cve": [
+              "CVE-2023-3823",
+              "CVE-2023-3824",
+              "CVE-2024-2756",
+              "CVE-2024-3096"
+            ],
+            "duzeltme": "7.4.33-1+deb11u5"
+          },
+          {
+            "id": "DSA-5424-1",
+            "cve": [
+              "CVE-2023-3247"
+            ],
+            "duzeltme": "7.4.33-1+deb11u4"
+          },
+          {
+            "id": "DSA-5363-1",
+            "cve": [
+              "CVE-2022-31631",
+              "CVE-2023-0567",
+              "CVE-2023-0568",
+              "CVE-2023-0662"
+            ],
+            "duzeltme": "7.4.33-1+deb11u3"
+          },
+          {
+            "id": "DSA-5277-1",
+            "cve": [
+              "CVE-2022-31628",
+              "CVE-2022-31629",
+              "CVE-2022-31630",
+              "CVE-2022-37454"
+            ],
+            "duzeltme": "7.4.33-1+deb11u1"
+          },
+          {
+            "id": "DSA-5179-1",
+            "cve": [
+              "CVE-2022-31625",
+              "CVE-2022-31626"
+            ],
+            "duzeltme": "7.4.30-1+deb11u1"
+          },
+          {
+            "id": "DLA-3920-1",
+            "cve": [
+              "CVE-2022-4900",
+              "CVE-2024-5458",
+              "CVE-2024-8925",
+              "CVE-2024-8927",
+              "CVE-2024-9026"
+            ],
+            "duzeltme": "7.4.33-1+deb11u6"
+          },
+          {
+            "id": "DSA-5082-1",
+            "cve": [
+              "CVE-2021-21707",
+              "CVE-2021-21708"
+            ],
+            "duzeltme": "7.4.28-1+deb11u1"
+          },
+          {
+            "id": "DSA-4992-1",
+            "cve": [
+              "CVE-2021-21703"
+            ],
+            "duzeltme": "7.4.25-1+deb11u1"
+          }
+        ]
+      },
+      "jQuery": {
+        "surum": "1.12.4",
+        "kaynak": "npm/jquery",
+        "aciklar": [
+          {
+            "id": "GHSA-jpcq-cgw6-v4j6",
+            "cve": [
+              "CVE-2020-11023"
+            ],
+            "duzeltme": "3.5.0"
+          },
+          {
+            "id": "GHSA-gxr4-xjj5-5px2",
+            "cve": [
+              "CVE-2020-11022"
+            ],
+            "duzeltme": "3.5.0"
+          },
+          {
+            "id": "GHSA-6c3j-c64m-qhgq",
+            "cve": [
+              "CVE-2019-11358"
+            ],
+            "duzeltme": "3.4.0"
+          },
+          {
+            "id": "GHSA-rmxg-73gg-4p98",
+            "cve": [
+              "CVE-2015-9251"
+            ],
+            "duzeltme": "3.0.0"
+          }
+        ]
+      },
+      "Bootstrap": {
+        "surum": "3.3.7",
+        "kaynak": "npm/bootstrap",
+        "aciklar": [
+          {
+            "id": "GHSA-vxmc-5x29-h64v",
+            "cve": [
+              "CVE-2024-6485"
+            ],
+            "duzeltme": ""
+          },
+          {
+            "id": "GHSA-9v3m-8fp8-mj99",
+            "cve": [
+              "CVE-2019-8331"
+            ],
+            "duzeltme": "3.4.1"
+          },
+          {
+            "id": "GHSA-ph58-4vrj-w6hr",
+            "cve": [
+              "CVE-2018-20677"
+            ],
+            "duzeltme": "3.4.0"
+          },
+          {
+            "id": "GHSA-3mgp-fx93-9xv5",
+            "cve": [
+              "CVE-2018-20676"
+            ],
+            "duzeltme": "3.4.0"
+          },
+          {
+            "id": "GHSA-7mvr-5x2g-wfc8",
+            "cve": [
+              "CVE-2018-14042"
+            ],
+            "duzeltme": "3.4.0"
+          },
+          {
+            "id": "GHSA-3wqf-4x89-9g79",
+            "cve": [
+              "CVE-2018-14040"
+            ],
+            "duzeltme": "3.4.0"
+          },
+          {
+            "id": "GHSA-4p24-vmcr-4gqj",
+            "cve": [
+              "CVE-2016-10735"
+            ],
+            "duzeltme": "3.4.0"
+          }
+        ]
+      }
+    },
+    "robots_gizli": [
+      "/yonetim/",
+      "/yedek/"
+    ],
+    "not": "Bu örnek, kasıtlı olarak zayıf yapılandırılmış yerel bir demo sitesine (demo-magaza.example) AlperX'in http, tekno, js ve ifsa modülleri gerçekten çalıştırılarak üretilmiştir. CVE verisi OSV.dev'den canlı alınmıştır."
   }
 }

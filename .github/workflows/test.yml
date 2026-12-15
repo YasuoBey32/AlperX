@@ -18,4 +18,10 @@ jobs:
         run: |
           python -m alperx --surum
           python -m alperx sifre --uret --kelime 4
-          python -m alperx link "http://ptt-kargo-teslimat.top/odeme" || test $? -eq 3
+          python -m alperx link "http://ptt-kargo-teslimat.top/odeme" --cevrimdisi --gecmis-yok || test $? -eq 3
+          python -m alperx qr testler/veri/ptt.png --cevrimdisi --dahili || test $? -eq 3
+          python -m alperx qr testler/veri/edevlet-egik.jpg --cevrimdisi --dahili
+          python -m alperx qr --metin "WIFI:S:Kafe;T:nopass;;" --cevrimdisi
+          python -m alperx link --gecmis
+          python -m alperx bot --help
+          python -m alperx guncelle --help

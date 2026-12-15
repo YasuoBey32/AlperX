@@ -1,0 +1,54 @@
+{
+  "url": "https://turkiye-gov.sbs/giris",
+  "host": "turkiye-gov.sbs",
+  "kayitli_alan": "turkiye-gov.sbs",
+  "risk": 100,
+  "karar": "DOLANDIRICI OLABİLİR",
+  "isaretler": [
+    [
+      15,
+      "Dolandırıcıların sık kullandığı uzantı: .sbs"
+    ],
+    [
+      45,
+      "'turkiye.gov.tr' markasını taklit ediyor ama resmi alan adı değil"
+    ],
+    [
+      6,
+      "Tuzak kelimeler: giris"
+    ],
+    [
+      10,
+      "Marka taklidi + tuzak kelime: klasik oltalama (phishing) kalıbı"
+    ],
+    [
+      70,
+      "USOM zararlı bağlantı listesinde: Bankacılık oltalaması (turkiye-gov.sbs, 2026-09-22)"
+    ],
+    [
+      12,
+      "Alan adı yeni sayılır (84 gün)"
+    ],
+    [
+      0,
+      "Alan adı artık çözümlenmiyor (kapatılmış olabilir)"
+    ]
+  ],
+  "alan_yasi_gun": 84,
+  "zincir": [],
+  "tehdit": {
+    "eslesmeler": [
+      {
+        "kaynak": "USOM",
+        "tur": "Bankacılık oltalaması",
+        "kayit": "turkiye-gov.sbs",
+        "tarih": "2026-09-22"
+      }
+    ],
+    "kontrol_edildi": [
+      "USOM",
+      "OpenPhish"
+    ]
+  },
+  "zaman": "2026-12-15T14:26:56+00:00"
+}

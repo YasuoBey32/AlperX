@@ -16,7 +16,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .. import __version__
-from ..rapor import HARF_CSS, rapor_dizini
+from ..rapor import FILTRE_JS_OZET, HARF_CSS, rapor_dizini
 from . import link as link_mod, sifre as sifre_mod
 
 e = html.escape
@@ -91,6 +91,16 @@ def ana_sayfa() -> bytes:
 <td class="harf" style="color:{renk}">{son['harf']}</td>
 <td><a href="/rapor/{urllib.parse.quote(son['ad'])}.html">Karne ›</a></td></tr>""")
     calisan = "".join(f"<li>{e(i['hedef'])}: {e(i['durum'])}</li>" for i in ISLER.values())
+    gecmis = link_mod.gecmis_oku()[:15]
+    gecmis_satir = "".join(
+        f"""<tr><td class="s" style="white-space:nowrap">{e(k['zaman'][5:16].replace('T', ' '))}</td>
+<td style="word-break:break-all">{e(k['url'][:90])}{' <span class="rozet" style="background:#c026d3">LİSTE</span>' if k.get('liste') else ''}</td>
+<td><span class="rozet" style="background:{'#ef4444' if k['risk'] >= 60 else '#f59e0b' if k['risk'] >= 30 else '#22c55e'}">{k['risk']}</span></td></tr>"""
+        for k in gecmis)
+    gecmis_html = (f"""<div class="kart" style="margin-top:14px"><h2>&gt; LİNK DEDEKTİFİ GEÇMİŞİ</h2>
+<table>{gecmis_satir}</table>
+<form method="post" action="/gecmis-temizle" style="margin-top:8px"><input type="hidden" name="j" value="{JETON}">
+<button style="background:#1f2937;color:#d1fae5;width:auto">Geçmişi temizle</button></form></div>""" if gecmis else "")
     govde = f"""
 <div class="izgara">
  <div class="kart"><h2>&gt; YENİ TARAMA</h2>
@@ -113,7 +123,8 @@ def ana_sayfa() -> bytes:
   <p class="s" style="font-size:12px">Güçlü öneri: {e(sifre_mod.uret(4))}</p></div>
 </div>
 <div class="kart" style="margin-top:14px"><h2>&gt; HEDEFLER VE NOT GEÇMİŞİ</h2>
-<table>{''.join(satir) or '<tr><td class="s">Henüz rapor yok. İlk taramanı başlat.</td></tr>'}</table></div>"""
+<table>{''.join(satir) or '<tr><td class="s">Henüz rapor yok. İlk taramanı başlat.</td></tr>'}</table></div>
+{gecmis_html}"""
     return sablon("Panel", govde, yenile=bool(ISLER))
 
 
@@ -132,12 +143,16 @@ class Isleyici(BaseHTTPRequestHandler):
     def log_message(self, *a):  # sessiz
         pass
 
-    def _gonder(self, govde: bytes, tur: str = "text/html; charset=utf-8", kod: int = 200) -> None:
+    def _gonder(self, govde: bytes, tur: str = "text/html; charset=utf-8", kod: int = 200,
+                betik: bool = False) -> None:
         self.send_response(kod)
         self.send_header("Content-Type", tur)
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:")
+        # Raporlardaki filtre betiğine yalnızca özetiyle (hash) izin verilir
+        betik_izni = f"; script-src '{FILTRE_JS_OZET}'" if betik else ""
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:" + betik_izni)
         self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(govde)
@@ -152,7 +167,7 @@ class Isleyici(BaseHTTPRequestHandler):
             if ad.endswith((".html", ".json", ".md", ".sarif")) and os.path.isfile(tam):
                 with open(tam, "rb") as f:
                     tur = "text/html; charset=utf-8" if ad.endswith(".html") else "text/plain; charset=utf-8"
-                    return self._gonder(f.read(), tur)
+                    return self._gonder(f.read(), tur, betik=ad.endswith(".html"))
         self._gonder(sablon("Bulunamadı", "<p>Sayfa bulunamadı.</p>"), kod=404)
 
     def do_POST(self) -> None:
@@ -175,8 +190,16 @@ class Isleyici(BaseHTTPRequestHandler):
             self.send_response(303)
             self.send_header("Location", "/")
             return self.end_headers()
+        if yol == "/gecmis-temizle":
+            link_mod.gecmis_temizle()
+            self.send_response(303)
+            self.send_header("Location", "/")
+            return self.end_headers()
         if yol == "/link":
+            if not v.get("url", "").strip():
+                return self._gonder(sablon("Hata", "<p>Link boş.</p>"), kod=400)
             s = link_mod.analiz(v.get("url", ""), takip=v.get("takip") == "on")
+            link_mod.gecmis_ekle(s, "panel")
             renk = "#ef4444" if s["risk"] >= 60 else "#f59e0b" if s["risk"] >= 30 else "#22c55e"
             isaret = "".join(f"<li>{'✘' if a >= 25 else '!' if a > 0 else '✔' if a < 0 else '·'} {e(m)}</li>"
                              for a, m in s["isaretler"])

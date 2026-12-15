@@ -1,0 +1,42 @@
+{
+  "yontem": "AlperX dahili çözücü",
+  "sonuclar": [
+    {
+      "icerik": "https://ptt-kargo-teslimat.top/odeme",
+      "tur": "Web bağlantısı",
+      "uyarilar": [],
+      "link": {
+        "url": "https://ptt-kargo-teslimat.top/odeme",
+        "host": "ptt-kargo-teslimat.top",
+        "kayitli_alan": "ptt-kargo-teslimat.top",
+        "risk": 88,
+        "karar": "DOLANDIRICI OLABİLİR",
+        "isaretler": [
+          [
+            15,
+            "Dolandırıcıların sık kullandığı uzantı: .top"
+          ],
+          [
+            45,
+            "'ptt.gov.tr' markasını taklit ediyor ama resmi alan adı değil"
+          ],
+          [
+            18,
+            "Tuzak kelimeler: kargo, odeme, teslimat"
+          ],
+          [
+            10,
+            "Marka taklidi + tuzak kelime: klasik oltalama (phishing) kalıbı"
+          ]
+        ],
+        "alan_yasi_gun": null,
+        "zincir": [],
+        "tehdit": {
+          "eslesmeler": [],
+          "kontrol_edildi": []
+        },
+        "zaman": "2026-12-15T14:26:55+00:00"
+      }
+    }
+  ]
+}

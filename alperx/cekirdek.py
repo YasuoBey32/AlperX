@@ -14,8 +14,19 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field, asdict
 
-KULLANICI_AJANI = "AlperX/1.0 (+https://github.com/YasuoBey32/AlperX; yetkili guvenlik denetimi)"
+from . import __version__
+
+KULLANICI_AJANI = f"AlperX/{__version__} (+https://github.com/YasuoBey32/AlperX; yetkili guvenlik denetimi)"
 ZAMAN_ASIMI = 10
+
+
+
+def veri_dizini() -> str:
+    """Önbellek ve geçmiş dosyalarının yeri: ALPERX_DIZIN ya da ~/.alperx"""
+    yol = os.environ.get("ALPERX_DIZIN") or os.path.join(os.path.expanduser("~"), ".alperx")
+    os.makedirs(yol, exist_ok=True)
+    return yol
+
 
 # ---------------------------------------------------------------- renkler
 _RENK_DESTEGI = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
@@ -96,19 +107,20 @@ class _YonlendirmeYok(urllib.request.HTTPRedirectHandler):
 
 
 def istek(url: str, yontem: str = "GET", yonlendir: bool = True,
-          basliklar: dict | None = None, sinir: int = 512_000) -> Yanit | None:
+          basliklar: dict | None = None, sinir: int = 512_000, veri: bytes | None = None,
+          zaman_asimi: float | None = None) -> Yanit | None:
     """Basit, güvenli HTTP isteği. Hata durumunda None döner."""
     h = {"User-Agent": KULLANICI_AJANI, "Accept": "*/*"}
     if basliklar:
         h.update(basliklar)
-    req = urllib.request.Request(url, method=yontem, headers=h)
+    req = urllib.request.Request(url, data=veri, method=yontem, headers=h)
     baglam = ssl.create_default_context()
     isleyiciler = [urllib.request.HTTPSHandler(context=baglam)]
     if not yonlendir:
         isleyiciler.append(_YonlendirmeYok())
     acici = urllib.request.build_opener(*isleyiciler)
     try:
-        with acici.open(req, timeout=ZAMAN_ASIMI) as y:
+        with acici.open(req, timeout=zaman_asimi or ZAMAN_ASIMI) as y:
             return Yanit(y.status, {k.lower(): v for k, v in y.headers.items()},
                          y.read(sinir), y.geturl())
     except urllib.error.HTTPError as e:
@@ -122,8 +134,16 @@ def istek(url: str, yontem: str = "GET", yonlendir: bool = True,
         return None
 
 
-def json_al(url: str, basliklar: dict | None = None):
-    y = istek(url, basliklar=basliklar, sinir=8_000_000)
+def json_al(url: str, basliklar: dict | None = None, govde: dict | None = None,
+            zaman_asimi: float | None = None):
+    """JSON GET (ya da govde verilirse JSON POST). Hata durumunda None döner."""
+    if govde is not None:
+        h = {"Content-Type": "application/json"}
+        h.update(basliklar or {})
+        y = istek(url, "POST", basliklar=h, sinir=8_000_000,
+                  veri=json.dumps(govde).encode("utf-8"), zaman_asimi=zaman_asimi)
+    else:
+        y = istek(url, basliklar=basliklar, sinir=8_000_000, zaman_asimi=zaman_asimi)
     if not y or y.durum != 200:
         return None
     try:

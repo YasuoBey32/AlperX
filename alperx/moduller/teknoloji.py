@@ -1,8 +1,10 @@
-"""Teknoloji parmak izi: sunucu, CMS, framework, CDN/WAF tespiti ve eski sürüm uyarısı."""
+"""Teknoloji parmak izi: sunucu, CMS, framework, CDN/WAF tespiti, sürüm tespiti ve
+OSV.dev ile CVE eşleştirme (bilinen açıklar, düzeltilmiş sürüm)."""
 from __future__ import annotations
 
 import re
 
+from .. import osv
 from ..cekirdek import Bulgu, TaramaSonucu, istek, bilgi
 
 MODUL = "TEKNOLOJİ"
@@ -31,6 +33,10 @@ IMZALAR = [
     ("React", "JS kütüphanesi", "g", r"data-reactroot|react-dom"),
     ("Vue.js", "JS kütüphanesi", "g", r"data-v-[0-9a-f]{6}|vue(\.min)?\.js"),
     ("Angular", "JS kütüphanesi", "g", r"ng-version="),
+    ("AngularJS", "JS kütüphanesi", "g", r"angular(?:\.min)?\.js|ng-app="),
+    ("jQuery UI", "JS kütüphanesi", "g", r"jquery-ui(?:\.min)?\.(?:js|css)|jqueryui/"),
+    ("Lodash", "JS kütüphanesi", "g", r"lodash(?:\.min)?\.js|lodash@"),
+    ("Moment.js", "JS kütüphanesi", "g", r"moment(?:\.min)?\.js|moment@"),
     ("jQuery", "JS kütüphanesi", "g", r"jquery[.-]?(\d+\.\d+\.\d+)?(\.min)?\.js"),
     ("Bootstrap", "CSS", "g", r"bootstrap(\.min)?\.(css|js)"),
     ("WordPress", "CMS", "g", r"wp-content|wp-includes"),
@@ -48,7 +54,31 @@ IMZALAR = [
     ("reCAPTCHA", "Güvenlik", "g", r"google\.com/recaptcha"),
 ]
 
-# Bilinen güvenlik açıklı eski sürümler (en düşük güvenli ana sürüm)
+# Sürüm tespit desenleri: (bileşen, yer, desen) — ilk yakalama grubu sürümdür
+SURUM_DESENLERI = [
+    ("nginx", "h", r"server:\s*nginx/(\d+\.\d+\.\d+)"),
+    ("Apache", "h", r"server:\s*apache/(\d+\.\d+\.\d+)"),
+    ("OpenSSL", "h", r"openssl/(\d+\.\d+\.\d+[a-z]?)"),
+    ("PHP", "h", r"php/(\d+\.\d+\.\d+)"),
+    ("WordPress", "g", r'<meta name="generator" content="WordPress (\d+\.\d+(?:\.\d+)?)'),
+    ("WordPress", "g", r"wp-includes/[^\"'\s]+\?ver=(\d+\.\d+(?:\.\d+)?)[\"'&]"),
+    ("jQuery", "g", r"jquery[.-](\d+\.\d+\.\d+)(?:\.slim)?(?:\.min)?\.js"),
+    ("jQuery", "g", r"jquery(?:\.min)?\.js\?ver=(\d+\.\d+\.\d+)"),
+    ("jQuery", "g", r"/jquery/(\d+\.\d+\.\d+)/jquery"),
+    ("jQuery", "g", r"jquery@(\d+\.\d+\.\d+)"),
+    ("jQuery UI", "g", r"jquery-ui[.-](\d+\.\d+\.\d+)|jqueryui/(\d+\.\d+\.\d+)|jquery-ui@(\d+\.\d+\.\d+)"),
+    ("Bootstrap", "g", r"bootstrap(?:@|/)(\d+\.\d+\.\d+)"),
+    ("Bootstrap", "g", r"bootstrap(?:\.bundle)?(?:\.min)?\.(?:css|js)\?ver=(\d+\.\d+\.\d+)"),
+    ("AngularJS", "g", r"angular(?:js)?(?:@|/)(1\.\d+\.\d+)"),
+    ("Lodash", "g", r"lodash(?:\.js)?(?:@|/)(\d+\.\d+\.\d+)"),
+    ("Moment.js", "g", r"moment(?:\.js)?(?:@|/)(\d+\.\d+\.\d+)"),
+    ("Vue.js", "g", r"vue(?:@|/)(\d+\.\d+\.\d+)"),
+    ("Handlebars", "g", r"handlebars(?:\.js)?(?:@|/)(\d+\.\d+\.\d+)"),
+    ("Underscore.js", "g", r"underscore(?:\.js)?(?:@|/)(\d+\.\d+\.\d+)"),
+    ("DOMPurify", "g", r"dompurify(?:@|/)(\d+\.\d+\.\d+)"),
+]
+
+# Ağ yokken (OSV.dev'e ulaşılamazsa) kullanılan yedek eski sürüm kontrolü
 ESKI = {
     "jQuery": ((3, 5, 0), "jQuery 3.5 öncesi sürümlerde XSS açıkları var (CVE-2020-11022/11023)."),
     "WordPress": ((6, 4, 0), "Eski WordPress sürümleri bilinen açıklar içerir."),
@@ -75,15 +105,9 @@ def calistir(hedef: str, sonuc: TaramaSonucu) -> None:
         if re.search(desen, kaynak, re.I):
             bulunan.setdefault(ad, kat)
 
-    # Sürümler
-    surumler: dict[str, str] = {}
-    m = re.search(r'<meta name="generator" content="WordPress ([\d.]+)', govde, re.I)
-    if m:
-        surumler["WordPress"] = m.group(1)
-    m = re.search(r"jquery[.-](\d+\.\d+\.\d+)(?:\.min)?\.js", govde, re.I) or \
-        re.search(r"jquery(?:\.min)?\.js\?ver=(\d+\.\d+\.\d+)", govde, re.I)
-    if m:
-        surumler["jQuery"] = m.group(1)
+    surumler = surum_bul(bas, govde)
+    for ad in surumler:
+        bulunan.setdefault(ad, "Sürümü tespit edilen bileşen")
 
     sonuc.veriler["teknoloji"] = {"bulunan": bulunan, "surumler": surumler}
     if bulunan:
@@ -99,8 +123,16 @@ def calistir(hedef: str, sonuc: TaramaSonucu) -> None:
         sonuc.ekle(Bulgu(MODUL, "BİLGİ", "WAF/CDN koruması tespit edilmedi",
                          "Sunucu doğrudan internete açık görünüyor; DDoS ve bot saldırılarına daha savunmasız.",
                          "Cloudflare gibi ücretsiz bir WAF/CDN katmanı düşün."))
+    # CVE eşleştirme (OSV.dev). Ağ yoksa sessizce yedek kontrole düşülür.
+    cve_bulgulari, ayrinti = osv.tara(surumler) if surumler else ([], {})
+    if ayrinti:
+        sonuc.veriler["cve"] = ayrinti
+        toplam = sum(len(v["aciklar"]) for v in ayrinti.values())
+        bilgi(f"OSV.dev: {len(ayrinti)} bileşen sorgulandı, {toplam} bilinen açık eşleşti")
+    for b in cve_bulgulari:
+        sonuc.ekle(b)
     for ad, (min_surum, neden) in ESKI.items():
-        if ad in surumler:
+        if ad in surumler and ad not in ayrinti:
             s = _surum(surumler[ad])
             if s and s < min_surum:
                 sonuc.ekle(Bulgu(MODUL, "YÜKSEK" if ad == "WordPress" else "ORTA",
@@ -113,3 +145,17 @@ def calistir(hedef: str, sonuc: TaramaSonucu) -> None:
                              "REST API kullanıcı listesini veriyor; kaba kuvvet saldırısının ilk adımı.",
                              "/wp-json/wp/v2/users uç noktasını yetkisiz erişime kapat.",
                              f"https://{hedef}/wp-json/wp/v2/users"))
+
+
+def surum_bul(basliklar: str, govde: str) -> dict:
+    """Başlık ve gövdeden bileşen sürümlerini çıkarır. {bileşen: sürüm}"""
+    surumler: dict[str, str] = {}
+    for ad, yer, desen in SURUM_DESENLERI:
+        if ad in surumler:
+            continue
+        m = re.search(desen, basliklar if yer == "h" else govde, re.I)
+        if m:
+            deger = next((g for g in m.groups() if g), None)
+            if deger:
+                surumler[ad] = deger
+    return surumler

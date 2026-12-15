@@ -1,6 +1,8 @@
 """Rapor üretici: JSON (makine için) ve tek dosyalık HTML karne (insan için)."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 import os
@@ -12,6 +14,27 @@ SEVIYE_CSS = {"KRİTİK": "#c026d3", "YÜKSEK": "#ef4444", "ORTA": "#f59e0b",
               "DÜŞÜK": "#3b82f6", "BİLGİ": "#64748b"}
 HARF_CSS = {"AA": "#22c55e", "BA": "#4ade80", "BB": "#a3e635", "CB": "#facc15",
             "CC": "#fb923c", "DC": "#f97316", "DD": "#ef4444", "FF": "#dc2626"}
+
+
+# Bulgu filtreleme betiği (saf JS, dış kaynak yok). Panel bu betiğin SHA-256 özetini
+# Content-Security-Policy'ye ekler; böylece başka satır içi betik çalışamaz.
+FILTRE_JS = """(function(){
+var d=document,bs=d.querySelectorAll('.filtre button'),ara=d.getElementById('ara'),
+b=d.querySelectorAll('.bulgu'),say=d.getElementById('gorunen'),acik={};
+bs.forEach(function(x){acik[x.dataset.s]=true;});
+function uygula(){var q=(ara.value||'').toLocaleLowerCase('tr'),n=0;
+b.forEach(function(e){var g=acik[e.dataset.s]&&(!q||e.textContent.toLocaleLowerCase('tr').indexOf(q)>=0);
+e.hidden=!g;if(g)n++;});say.textContent=n;}
+bs.forEach(function(x){x.addEventListener('click',function(){
+if(x.dataset.s==='HEPSI'){var t=!Object.keys(acik).filter(function(k){return k!=='HEPSI';}).every(function(k){return acik[k];});
+bs.forEach(function(y){acik[y.dataset.s]=t;y.classList.toggle('kapali',!t);});}
+else{acik[x.dataset.s]=!acik[x.dataset.s];x.classList.toggle('kapali',!acik[x.dataset.s]);}
+uygula();});});
+ara.addEventListener('input',uygula);
+d.getElementById('ac').addEventListener('click',function(){b.forEach(function(e){if(!e.hidden)e.open=true;});});
+d.getElementById('kapa').addEventListener('click',function(){b.forEach(function(e){e.open=false;});});
+uygula();})();"""
+FILTRE_JS_OZET = "sha256-" + base64.b64encode(hashlib.sha256(FILTRE_JS.encode("utf-8")).digest()).decode()
 
 
 def json_kaydet(sonuc, karne: dict, yol: str) -> str:
@@ -30,7 +53,7 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
     for b in sirali:
         renk = SEVIYE_CSS[b.seviye]
         satirlar.append(f"""
-        <details class="bulgu" style="border-left-color:{renk}">
+        <details class="bulgu" data-s="{e(b.seviye)}" style="border-left-color:{renk}">
           <summary><span class="rozet" style="background:{renk}">{e(b.seviye)}</span>
             <span class="modul">{e(b.modul)}</span> {e(b.baslik)}</summary>
           {f'<p>{e(b.aciklama)}</p>' if b.aciklama else ''}
@@ -48,6 +71,18 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
     prt = sonuc.veriler.get("portlar", {})
     prt_html = (f"{e(prt.get('ip', ''))} · açık: " + (", ".join(str(p) for p in prt.get("acik", [])) or "yok")) if prt else "-"
     harf_renk = HARF_CSS.get(karne["harf"], "#22c55e")
+    filtre_dugmeler = "".join(
+        f'<button data-s="{s}" style="border-color:{SEVIYE_CSS[s]}">{s}<b>{karne["sayim"].get(s, 0)}</b></button>'
+        for s in SEVIYE_SIRA)
+    cve = sonuc.veriler.get("cve", {})
+    cve_html = ""
+    if cve:
+        satir_cve = "".join(
+            f"<tr><td>{e(ad)} {e(v['surum'])}</td><td>{len(v['aciklar'])}</td>"
+            f"<td>{e(', '.join(c for a in v['aciklar'][:6] for c in (a['cve'][:1] or [a['id']])))}</td></tr>"
+            for ad, v in cve.items())
+        cve_html = (f'<h2>&gt; CVE EŞLEŞTİRME (OSV.dev)</h2><table class="cve"><tr><th>Bileşen</th>'
+                    f'<th>Açık</th><th>Örnekler</th></tr>{satir_cve}</table>')
 
     sayfa = f"""<!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
@@ -75,7 +110,14 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
  pre{{background:#000;padding:8px;border-radius:6px;overflow:auto;color:#a7f3d0;white-space:pre-wrap}}
  .etiket{{display:inline-block;background:var(--kart);border:1px solid #12301f;border-radius:6px;padding:2px 8px;margin:3px;font-size:13px}}
  .etiket i{{color:var(--soluk);font-style:normal;font-size:11px}}
+ .filtre{{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}}
+ .filtre button{{font:inherit;font-size:12px;border:1px solid #1f3a2b;background:var(--kart);color:var(--yazi);
+   border-radius:6px;padding:4px 9px;cursor:pointer}} .filtre button.kapali{{opacity:.35;text-decoration:line-through}}
+ .filtre button b{{margin-left:4px}} .filtre input{{font:inherit;font-size:13px;background:#000;color:var(--yazi);
+   border:1px solid #1f3a2b;border-radius:6px;padding:4px 8px;flex:1;min-width:140px}}
  ul.alt{{columns:2;font-size:13px;color:#a7f3d0}} footer{{margin-top:40px;font-size:12px;color:var(--soluk)}}
+ table.cve{{width:100%;border-collapse:collapse;font-size:13px}} table.cve td,table.cve th{{text-align:left;
+   padding:5px;border-bottom:1px solid #12301f}} table.cve th{{color:var(--soluk)}}
  @media(max-width:560px){{.kutular{{grid-template-columns:repeat(3,1fr)}} ul.alt{{columns:1}}}}
 </style></head><body><div class="kap">
  <div class="ust">// ALPERX · SALDIRI YÜZEYİ KARNESİ</div>
@@ -84,7 +126,10 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
  <div class="karne"><div class="harf">{karne['harf']}</div>
    <div><div class="puan">{karne['puan']} / 100</div><div class="soluk">{e(karne['yorum'])}</div></div></div>
  <div class="kutular">{sayim}</div>
- <h2>&gt; BULGULAR ({len(sirali)})</h2>
+ <h2>&gt; BULGULAR (<span id="gorunen">{len(sirali)}</span>/{len(sirali)})</h2>
+ <div class="filtre">{filtre_dugmeler}<button data-s="HEPSI">Tümü</button>
+   <input id="ara" type="search" placeholder="bulgularda ara…" aria-label="Bulgularda ara">
+   <button id="ac" type="button">aç</button><button id="kapa" type="button">kapat</button></div>
  {''.join(satirlar) or '<p>Hiç bulgu yok. Tebrikler!</p>'}
  <h2>&gt; TLS</h2>
  <p class="soluk">{e(str(tls.get('protokol', '-')))} · {e(str(tls.get('veren', '-')))} ·
@@ -92,9 +137,10 @@ def html_kaydet(sonuc, karne: dict, yol: str) -> str:
  <h2>&gt; TEKNOLOJİLER</h2><p>{tek_html}</p>
  <h2>&gt; PORTLAR</h2><p class="soluk">{prt_html}</p>
  <h2>&gt; ALT ALAN ADLARI ({len(alt)})</h2><ul class="alt">{alt_html}</ul>
+ {cve_html}
  <footer>AlperX v{__version__} · Geliştirici: Eren Yılmaz · MIT Lisansı<br>
  Bu rapor yalnızca yetkili güvenlik denetimi amacıyla üretilmiştir.</footer>
-</div></body></html>"""
+</div><script>{FILTRE_JS}</script></body></html>"""
     with open(yol, "w", encoding="utf-8") as f:
         f.write(sayfa)
     return yol

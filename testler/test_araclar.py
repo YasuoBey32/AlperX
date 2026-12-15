@@ -53,9 +53,11 @@ class TestCikti(unittest.TestCase):
         s.ekle(Bulgu("HTTP", "YÜKSEK", "HSTS başlığı yok", "a", "b"))
         k = karne.hesapla(s.bulgular)
         d = tempfile.mkdtemp()
-        v = json.load(open(sarif(s, os.path.join(d, "r.sarif")), encoding="utf-8"))
+        with open(sarif(s, os.path.join(d, "r.sarif")), encoding="utf-8") as f:
+            v = json.load(f)
         self.assertEqual(v["version"], "2.1.0")
-        self.assertIn("HSTS", open(markdown(s, k, os.path.join(d, "r.md")), encoding="utf-8").read())
+        with open(markdown(s, k, os.path.join(d, "r.md")), encoding="utf-8") as f:
+            self.assertIn("HSTS", f.read())
 
 
 if __name__ == "__main__":
